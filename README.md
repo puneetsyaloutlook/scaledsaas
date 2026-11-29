@@ -15,7 +15,7 @@ The months and effort levels are draft assumptions. The research found no data o
 | `data.js` | Streams, blocks, effort, lenses and milestones |
 | `report.md` | The research report shown in the Report tab |
 | `build_report.py` | Converts `report.md` to HTML and writes it into `index.html`. Run `python3 build_report.py` after editing the report (needs the `markdown` package) |
-| `app.js` | Chart drawing, tooltips, detail layers, the Edit data view and logic checks |
+| `app.js` | Chart drawing, tooltips, detail layers, the Edit inputs view and logic checks |
 | `vercel.json` | Vercel settings (clean URLs and one security header) |
 
 There is no build step and no dependency.
@@ -31,17 +31,17 @@ Each block has:
 - `effort`: 1 to 5
 - `after`: ids of blocks that must end before this one starts
 - `hidden`: optional. `true` leaves the block off the chart and out of the checks
-- `name` and `note`: shown in the tooltip, the detail layers and the Edit data view
+- `name` and `note`: shown in the tooltip, the detail layers and the Edit inputs view
 
 Each milestone has a `month`, a list of blocks it `needs` (they must end by the milestone) and a list it `releases` (they must start at or after it).
 
-The page checks these rules when it loads and whenever a value changes. The result shows in the checks indicator at the top right. Select it to see any failures, which are also highlighted in the Edit data view.
+The page checks these rules when it loads and whenever a value changes. The result shows in the checks indicator at the top right. Select it to see any failures, which are also highlighted in the Edit inputs view.
 
 ## Using the chart
 
 The chart has no text on the blocks. Select a block, a milestone, a stream name or a month column to open its details in a modal layer. Rows inside a modal open another layer on top, and Back returns to the previous one. Escape closes the top layer.
 
-In the Edit data view you can try new start, end and effort values and see the charts change. Untick a block, or a whole stream, to take it off the chart. The time axis, the lanes and the effort chart adjust to what is shown. Streams can be collapsed or expanded, and Expand all and Collapse all apply to every stream and the milestones. Those edits are not saved. Copy the values you want from the JSON box into `data.js`. Reset to original values is in the same view. The colour theme (auto, light or dark) is the icon at the top right of the page.
+In the Edit inputs view you can try new start, end and effort values and see the charts change. Untick a block, or a whole stream, to take it off the chart. The time axis, the lanes and the effort chart adjust to what is shown. Streams can be collapsed or expanded, and Expand all and Collapse all apply to every stream and the milestones. Those edits are not saved. Copy the values you want from the JSON box into `data.js`. Reset to original values is in the same view. The colour theme (auto, light or dark) is the icon at the top right of the page.
 
 ## Run locally
 

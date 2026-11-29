@@ -675,18 +675,18 @@
         bullets(section(body, 'What the numbers mean'), [
           'Months count from the decision to commercialise the tool (month 0).',
           'Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost in that block.',
-          'Both are planning assumptions, not measurements. Use Edit data to test other values.'
+          'Both are planning assumptions, not measurements. Use Edit inputs to test other values.'
         ]);
         bullets(section(body, 'Changing the plan'), [
-          'In Edit data, change the months and effort of a block, or untick a block to take it off the chart if the team decides it is not needed.',
+          'In Edit inputs, choose the client scale, change the months and effort of a block, or untick a block to take it off the chart if the team decides it is not needed.',
           'The timeline, lanes and effort chart adjust to what is shown. A stream with no blocks shown has no lane.',
-          'Hidden blocks are left out when Edit data looks for scheduling conflicts. A block that needs a hidden block still starts on its own dates.'
+          'Hidden blocks are left out when Edit inputs looks for scheduling conflicts. A block that needs a hidden block still starts on its own dates.'
         ]);
       }
     });
   }
 
-  // ---------- Edit data ----------
+  // ---------- Edit inputs ----------
   var collapsed = {};
   var rowRefs = {};       // block id -> { tr, box, hint }
   var headRefs = {};      // stream id -> { box, sum, btn }
@@ -872,7 +872,6 @@
     var k = Math.max(0, VIEWS.indexOf(view));
     closeAll();
     panels.forEach(function (p, i) { p.hidden = i !== k; });
-    $('#scale-bar').hidden = VIEWS[k] === 'report';
     tabButtons.forEach(function (b, i) {
       var on = i === k;
       b.setAttribute('aria-selected', String(on));
@@ -903,9 +902,11 @@
     });
     var cur = SCALES[scaleIdx(state.scale)];
     var outN = state.blocks.filter(function (b) { return !inScale(b); }).length;
+    $('#scale-note-text').textContent = 'Showing the plan for ' + cur.name.charAt(0).toLowerCase() + cur.name.slice(1) + '.' + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' not needed at this scale and are left out.' : ' Every capability is included.');
     $('#scale-def').textContent = cur.def + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' left out at this scale.' : ' Every capability is included.');
   }
   buildScaleBar();
+  $('#scale-change').addEventListener('click', function () { setView('table'); $('#scale-seg button[aria-pressed="true"]').focus(); });
   (function buildLensBar() {
     var seg = $('#lens-seg');
     var opts = [{ id: null, name: 'All' }].concat(LENSES);

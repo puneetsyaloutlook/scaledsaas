@@ -497,7 +497,7 @@ Each capability is a unit of work that a team can own and finish, taken from the
 
 Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost. The values are this report's judgement of size and difficulty, guided by the difficulty ratings in the utilities table, and they are not measured. The effort chart adds up the effort of every capability in each month. On the current values, effort peaks between months 12 and 23, when the pilot, the first audits, platform scaling and the sales method run at the same time.
 
-Both the months and the effort can be changed in Edit data, and they should be changed to fit the provider's own situation.
+Both the months and the effort can be changed in Edit inputs, and they should be changed to fit the provider's own situation.
 
 ### Client scale changes what needs to be built
 
@@ -511,11 +511,11 @@ Not every provider aims for hundreds of clients. A provider that plans to serve 
 
 The work that stays at every scale is the work any outside client will check before it signs or relies on after: the tenant model, identity and audit, branding, accessibility conformance, contracts, security evidence and audits, reliability and recovery, the pilot, the operating model, viability governance and the AI foundations. Inference: a small number of large clients can make some of this work harder rather than easier. Large clients are more likely to ask for dedicated hosting, data residency and sector certifications, and the loss of one client has a larger effect on revenue, so concentration tracking and viability governance matter more.
 
-The control leaves the months of the remaining capabilities unchanged. At a smaller scale the remaining work may also be lighter or faster, and that is a planning judgement for Edit data.
+The control leaves the months of the remaining capabilities unchanged. At a smaller scale the remaining work may also be lighter or faster, and that is a planning judgement for Edit inputs.
 
 ### Dependencies and milestones link the capabilities
 
-Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit data shows a scheduling conflict when an edit breaks one of these links.
+Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit inputs shows a scheduling conflict when an edit breaks one of these links.
 
 ### Maturity, lenses and governance sit across the streams
 
@@ -531,7 +531,7 @@ Three elements apply to the roadmap as a whole rather than to one stream. The ma
 | Trust lead times | Evidence: audit design for SOC 2 and certification guidance |
 | Months and durations | Judgement |
 | Effort values | Judgement |
-| Lens tags | Judgement, open to change in Edit data |
+| Lens tags | Judgement, open to change in Edit inputs |
 | The scale at which each capability is needed | Judgement |
 | Maturity levels and audiences | Practice framework |
 

@@ -30,22 +30,18 @@
       <h1 class="pd-h1">Scaling SaaS: readiness and capability roadmap</h1>
       <button type="button" id="theme" class="pd-btn pd-btn--tertiary icon-btn" aria-label="Colour theme: auto. Select to change."></button>
     </div>
-    <p class="pd-deck intro">An interactive roadmap of the capabilities involved in evolving an enterprise tool that other organisations buy. It shows each capability on a timeline by stream, with its effort, dependencies and the kind of risk it reduces, and the maturity the offering reaches at each milestone. The client scale control shows what is needed for the number of clients the organisation aims to serve. Edit data lets you change the plan, and the Report tab sets out the evidence behind it.</p>
+    <p class="pd-deck intro">An interactive roadmap of the capabilities involved in evolving an enterprise tool that other organisations buy. It shows each capability on a timeline by stream, with its effort, dependencies and the kind of risk it reduces, and the maturity the offering reaches at each milestone. Edit inputs sets the number of clients the organisation aims to serve and lets you change the plan, and the Report tab sets out the evidence behind it.</p>
   </header>
 
-  <div class="scale-bar" id="scale-bar">
-    <span class="lens-label" id="scale-label">Client scale</span>
-    <div class="pd-seg" role="group" aria-labelledby="scale-label" id="scale-seg"></div>
-    <p class="scale-def" id="scale-def" aria-live="polite"></p>
-  </div>
   <div class="pd-tabs tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="view-chart" aria-selected="true" aria-controls="chart-view" tabindex="0">Roadmap</button>
-    <button type="button" role="tab" id="view-table" aria-selected="false" aria-controls="table-view" tabindex="-1">Edit data</button>
+    <button type="button" role="tab" id="view-table" aria-selected="false" aria-controls="table-view" tabindex="-1">Edit inputs</button>
     <button type="button" role="tab" id="view-report" aria-selected="false" aria-controls="report-view" tabindex="-1">Report</button>
   </div>
 
   <main>
     <section id="chart-view" role="tabpanel" aria-labelledby="view-chart">
+      <p class="scale-note" id="scale-note"><span id="scale-note-text"></span> <button type="button" class="pd-btn pd-btn--tertiary link-btn" id="scale-change">Change in Edit inputs</button></p>
       <div class="chart-options">
         <label class="pd-choice" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
         <button type="button" class="pd-btn pd-btn--tertiary" id="open-about">How to read this</button>
@@ -59,7 +55,7 @@
         <svg class="pd-icon pd-icon--lg" aria-hidden="true"><use href="#pd-i-info"/></svg>
         <h2 class="pd-h2">No capabilities are shown</h2>
         <p>Turn some on in Edit data to draw the roadmap.</p>
-        <button type="button" class="pd-btn pd-btn--primary" id="empty-edit">Open Edit data</button>
+        <button type="button" class="pd-btn pd-btn--primary" id="empty-edit">Open Edit inputs</button>
       </div>
 
       <article class="pd-card" id="ribbon-card">
@@ -80,14 +76,19 @@
     <section id="table-view" class="pd-card" role="tabpanel" aria-labelledby="view-table" hidden>
       <div class="card-head">
         <div>
-          <h2 class="pd-h2">Edit data</h2>
-          <p class="card-sub">Change the start, end, effort and main lens of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart and its timeline update at once. If a change creates a scheduling conflict, such as work starting before the work it needs has finished, it is listed here and on the rows involved. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
+          <h2 class="pd-h2">Edit inputs</h2>
+          <p class="card-sub">Choose the client scale, then change the start, end, effort and main lens of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart and its timeline update at once. If a change creates a scheduling conflict, such as work starting before the work it needs has finished, it is listed here and on the rows involved. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
         </div>
         <div class="card-actions">
           <button type="button" id="reset" class="pd-btn pd-btn--secondary">Reset to original values</button>
         </div>
       </div>
 
+      <div class="scale-bar" id="scale-bar">
+        <span class="lens-label" id="scale-label">Client scale</span>
+        <div class="pd-seg" role="group" aria-labelledby="scale-label" id="scale-seg"></div>
+        <p class="scale-def" id="scale-def" aria-live="polite"></p>
+      </div>
       <div aria-live="polite">
         <div id="conflicts" class="pd-alert conflicts" data-status="error" hidden>
           <svg class="pd-icon" aria-hidden="true"><use href="#pd-i-alert-triangle"/></svg>
@@ -957,7 +958,7 @@
 <h4 id="r-capabilities-months-and-effort-are-planning-judgements" class="pd-h3">Capabilities, months and effort are planning judgements</h4>
 <p>Each capability is a unit of work that a team can own and finish, taken from the stage lists and the report sections above. Its start and end months were set by placing it after the work it needs and before the milestone that needs it, within the stage it belongs to. The months assume a mid-sized provider that has made the decision to commercialise at month 0. They are not estimates from data.</p>
 <p>Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost. The values are this report's judgement of size and difficulty, guided by the difficulty ratings in the utilities table, and they are not measured. The effort chart adds up the effort of every capability in each month. On the current values, effort peaks between months 12 and 23, when the pilot, the first audits, platform scaling and the sales method run at the same time.</p>
-<p>Both the months and the effort can be changed in Edit data, and they should be changed to fit the provider's own situation.</p>
+<p>Both the months and the effort can be changed in Edit inputs, and they should be changed to fit the provider's own situation.</p>
 <h4 id="r-client-scale-changes-what-needs-to-be-built" class="pd-h3">Client scale changes what needs to be built</h4>
 <p>Not every provider aims for hundreds of clients. A provider that plans to serve about five large clients earns less revenue, but it can leave out much of the work that exists only to handle volume. The roadmap therefore has a client scale control with three settings, and each capability records the smallest scale at which it is needed. The assignments are this report's judgement.</p>
 <div class="pd-table-wrap"><table class="pd-table">
@@ -987,9 +988,9 @@
 </tbody>
 </table></div>
 <p>The work that stays at every scale is the work any outside client will check before it signs or relies on after: the tenant model, identity and audit, branding, accessibility conformance, contracts, security evidence and audits, reliability and recovery, the pilot, the operating model, viability governance and the AI foundations. Inference: a small number of large clients can make some of this work harder rather than easier. Large clients are more likely to ask for dedicated hosting, data residency and sector certifications, and the loss of one client has a larger effect on revenue, so concentration tracking and viability governance matter more.</p>
-<p>The control leaves the months of the remaining capabilities unchanged. At a smaller scale the remaining work may also be lighter or faster, and that is a planning judgement for Edit data.</p>
+<p>The control leaves the months of the remaining capabilities unchanged. At a smaller scale the remaining work may also be lighter or faster, and that is a planning judgement for Edit inputs.</p>
 <h4 id="r-dependencies-and-milestones-link-the-capabilities" class="pd-h3">Dependencies and milestones link the capabilities</h4>
-<p>Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit data shows a scheduling conflict when an edit breaks one of these links.</p>
+<p>Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit inputs shows a scheduling conflict when an edit breaks one of these links.</p>
 <h4 id="r-maturity-lenses-and-governance-sit-across-the-streams" class="pd-h3">Maturity, lenses and governance sit across the streams</h4>
 <p>Three elements apply to the roadmap as a whole rather than to one stream. The maturity levels mark when the whole offering is workable, marketable and delightful, and the first two are tied to milestones. The lenses tag each capability with the main kind of risk it reduces: desirability, viability, feasibility or responsibility. The lens tags show, for example, that first-year work mostly reduces viability and feasibility risk, and that desirability is tested mainly through research and the pilot. The viability governance stream runs for the whole timeline. Its quarterly review can slow, change or stop any stream.</p>
 <h4 id="r-what-rests-on-evidence-and-what-rests-on-judgement" class="pd-h3">What rests on evidence and what rests on judgement</h4>
@@ -1027,7 +1028,7 @@
 </tr>
 <tr>
 <td>Lens tags</td>
-<td>Judgement, open to change in Edit data</td>
+<td>Judgement, open to change in Edit inputs</td>
 </tr>
 <tr>
 <td>The scale at which each capability is needed</td>
