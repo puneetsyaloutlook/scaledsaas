@@ -1,6 +1,6 @@
 # Scaling SaaS: a capability roadmap
 
-A static page that shows seven streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. A second chart shows the total effort of all active blocks in each month. The page covers the work of moving an internal enterprise tool to a white-label SaaS product.
+A static page that shows eight streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. A second chart shows the total effort of all active blocks in each month. The page covers the work of moving an internal enterprise tool to a white-label SaaS product.
 
 The months and effort levels are draft assumptions. The research found no data on how long or how costly these steps are.
 
