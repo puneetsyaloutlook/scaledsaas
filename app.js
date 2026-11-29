@@ -86,11 +86,6 @@
       prev = end;
     });
   }
-  function hatch(defs, id) {
-    var pat = el('pattern', { id: id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-    el('rect', { 'class': 'hatch-bg', x: 0, y: 0, width: 6, height: 6 }, pat);
-    el('rect', { 'class': 'hatch-line', x: 0, y: 0, width: 2, height: 6 }, pat);
-  }
   function names(ids) { return ids.map(function (i) { var b = blockById(i); return b ? b.name : i; }); }
   var SCALES = (window.ROADMAP.scales || []);
   function scaleIdx(id) { for (var i = 0; i < SCALES.length; i++) { if (SCALES[i].id === id) { return i; } } return 0; }
@@ -332,7 +327,6 @@
     el('title', { id: 'ribbon-title' }, svg, 'Ribbon roadmap with ' + L.length + ' streams over ' + axis + ' months');
 
     var defs = el('defs', null, svg);
-    hatch(defs, 'hatch-r');
     var mk = el('marker', { id: 'arrow', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
     el('path', { d: 'M0,0 L8,4 L0,8 z', 'class': 'dep-arrow' }, mk);
 
@@ -475,7 +469,6 @@
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
     el('title', { id: 'columns-title' }, svg, 'Effort per month, stacked by lens');
-    hatch(el('defs', null, svg), 'hatch-r-col');
 
     var v, m;
     el('rect', { 'class': 'plot', x: X(0), y: PLOT_TOP, width: axis * MW, height: PLOT_H }, svg);
@@ -719,7 +712,7 @@
           'Each row is a stream. A stream starts when its first block starts.',
           'Thickness is relative effort, from 1 (thin) to 5 (thick).',
           'Diamonds are milestones. Milestones 1 and 2 are conditions on progress. Milestone 3 is a trigger set by committed demand, so its month moves with the market.',
-          'Colour shows each block’s main lens, the kind of risk it reduces. Responsibility is also striped, so it can be told apart without colour. Choose a lens above the chart to highlight its blocks; blocks where it is the second lens show lighter.',
+          'Colour shows each block’s main lens, the kind of risk it reduces. Choose a lens above the chart to highlight its blocks; blocks where it is the second lens show lighter.',
           'The lower chart adds up the effort of every active block in each month, split by lens. Select a month to see the breakdown by stream.',
           'A dependency means a block cannot start until another has ended. Hover or focus a block to see its links, or switch all of them on.'
         ]);
