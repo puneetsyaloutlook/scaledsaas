@@ -647,7 +647,7 @@
       kicker: 'About', title: 'How to read this roadmap',
       build: function (body) {
         h('p', { 'class': 'lead' }, section(body, 'What it shows'),
-          'The work needed to take a tool used inside one organisation and offer it as SaaS to other organisations, which can brand it as their own for their staff and their clients, laid out on a monthly timeline in streams. Each stream is split into blocks of work, and each block is one capability.');
+          'The work needed to take a tool used inside one organisation and offer it as SaaS to other organisations, which can brand it as their own for their staff and their customers, laid out on a monthly timeline in streams. Each stream is split into blocks of work, and each block is one capability.');
         bullets(section(body, 'Reading the chart'), [
           'Each row is a stream. A stream starts when its first block starts.',
           'Thickness is relative effort, from 1 (thin) to 5 (thick).',
@@ -660,11 +660,11 @@
         bullets(section(body, 'Lenses'), LENSES.map(function (l) { return l.name + ': ' + l.def; }));
         bullets(section(body, 'Terms'), [
           'Provider: the organisation that owns the tool and sells it.',
-          'Customer organisation: an organisation that buys the product and uses it under its own brand.',
-          'User: a person who uses the product in a customer organisation. Users can be the customer’s staff or, where the customer offers the product to them, its own clients.',
-          'White-label: the customer’s brand replaces the provider’s in the parts of the product its users see.',
-          'Implementation partner: a firm that sets up or extends the product for a customer. It does not resell the product.',
-          'Tenant: a separate space in the product for one customer organisation, arranged in three levels from provider to user.'
+          'Client organisation: an organisation that buys the product and uses it under its own brand.',
+          'User: a person who uses the product in a client organisation. Users can be the client’s staff or, where the client offers the product to them, its own customers.',
+          'White-label: the client’s brand replaces the provider’s in the parts of the product its users see.',
+          'Implementation partner: a firm that sets up or extends the product for a client. It does not resell the product.',
+          'Tenant: a separate space in the product for one client organisation, arranged in three levels from provider to user.'
         ]);
         bullets(section(body, 'What the numbers mean'), [
           'Months count from the decision to commercialise the tool (month 0).',
