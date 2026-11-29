@@ -928,6 +928,20 @@
       });
     });
   })();
+  $('#open-inputs-help').addEventListener('click', function () {
+    openModal({
+      kicker: 'Edit inputs', title: 'How this works',
+      build: function (body) {
+        bullets(section(body, 'Inputs'), [
+          'Client scale: how many clients the organisation aims to serve. Capabilities not needed at that scale are left out of the roadmap.',
+          'Capabilities: change the start, end, effort and main lens, or untick one to take it off the roadmap. The info icon opens its description.',
+          'Milestones: change the month of each milestone.'
+        ]);
+        bullets(section(body, 'Conflicts'), ['If a change makes work start before the work it needs has finished, or breaks a milestone, the conflict is listed above the table and on the rows involved.']);
+        bullets(section(body, 'Keeping changes'), ['Changes last until you reload the page. To keep them, copy the JSON at the end of this page into data.js. Reset to original values undoes every change.']);
+      }
+    });
+  });
   $('#show-deps').addEventListener('change', function () { $('#ribbon').classList.toggle('nodeps', !this.checked); });
   $('#reset').addEventListener('click', function () {
     closeAll();
