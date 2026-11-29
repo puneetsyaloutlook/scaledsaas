@@ -6,6 +6,9 @@
   Effort is a relative scale from 1 to 5 with no unit. Months and effort are
   planning assumptions, not measurements.
 
+  A block can also have `hidden: true`. Hidden blocks are left off the chart and out of
+  the checks. The time axis, lanes and effort chart adjust to the blocks that are shown.
+
   Rules the page checks automatically:
   1. Blocks in one stream do not overlap.
   2. A block starts at or after the end of every block listed in `after`.

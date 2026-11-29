@@ -235,3 +235,25 @@ button.row:hover { background: var(--grid); }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; flex: none; }
 button.pill { margin-left: 0; }
 .tabs button[aria-selected="true"]:hover { background: transparent; }
+
+.empty { padding: 24px 16px; color: var(--ink-2); }
+.table-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.table-tools h3 { margin: 0; font-size: 14px; }
+button.small { padding: 4px 10px; font-size: 13px; }
+.sr-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sr-toggle {
+  display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 650; color: var(--ink);
+  background: transparent; border: 0; padding: 4px 6px; margin-left: -6px; border-radius: 6px; cursor: pointer;
+}
+.sr-toggle svg { transition: transform 0.12s; flex: none; }
+.sr-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.sr-summary { color: var(--ink-2); font-weight: 400; }
+.sr-show { margin-left: auto; font-weight: 400; }
+.hint { color: var(--ink-2); font-weight: 400; font-size: 12px; margin-top: 2px; }
+th.blk { font-weight: 400; }
+th.blk .inc { display: inline-flex; gap: 8px; align-items: flex-start; }
+th.blk .inc input { margin-top: 3px; }
+tr.off th.blk > .inc > span, tr.off td { color: var(--ink-2); }
+tr.off td.note, tr.off td:not(:has(input)) { opacity: 0.6; }
+tr[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .sr-toggle svg { transition: none; } }

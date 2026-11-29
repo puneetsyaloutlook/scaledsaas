@@ -26,6 +26,7 @@ Each block has:
 - `start` and `end`: months on the time axis
 - `effort`: 1 to 5
 - `after`: ids of blocks that must end before this one starts
+- `hidden`: optional. `true` leaves the block off the chart and out of the checks
 - `name` and `note`: shown in the tooltip, the detail layers and the Edit data view
 
 Each milestone has a `month`, a list of blocks it `needs` (they must end by the milestone) and a list it `releases` (they must start at or after it).
@@ -36,7 +37,7 @@ The page checks these rules when it loads and whenever a value changes. The resu
 
 The chart has no text on the blocks. Select a block, a milestone, a stream name or a month column to open its details in a modal layer. Rows inside a modal open another layer on top, and Back returns to the previous one. Escape closes the top layer.
 
-In the Edit data view you can try new start, end and effort values and see the charts change. Those edits are not saved. Copy the values you want from the JSON box into `data.js`. Reset to original values is in the same view. The colour theme (auto, light or dark) is the icon at the top right of the page.
+In the Edit data view you can try new start, end and effort values and see the charts change. Untick a block, or a whole stream, to take it off the chart. The time axis, the lanes and the effort chart adjust to what is shown. Streams can be collapsed or expanded, and Expand all and Collapse all apply to every stream and the milestones. Those edits are not saved. Copy the values you want from the JSON box into `data.js`. Reset to original values is in the same view. The colour theme (auto, light or dark) is the icon at the top right of the page.
 
 ## Run locally
 

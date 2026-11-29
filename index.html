@@ -27,13 +27,14 @@
         <label class="check" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
         <button type="button" class="link" id="open-about">How to read this</button>
       </div>
-      <article class="card">
+      <p id="empty" class="card empty" hidden>No capabilities are shown on the chart. <button type="button" class="link" id="empty-edit">Open Edit data</button> to turn some on.</p>
+      <article class="card" id="ribbon-card">
         <div class="scroll" tabindex="0" role="region" aria-label="Streams chart, scrolls sideways on narrow screens">
-          <svg id="ribbon" role="group" aria-labelledby="ribbon-title"><title id="ribbon-title">Ribbon roadmap with seven streams over 36 months</title></svg>
+          <svg id="ribbon" role="group" aria-labelledby="ribbon-title"><title id="ribbon-title">Ribbon roadmap</title></svg>
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" id="columns-card">
         <h2>Effort per month</h2>
         <ul class="legend" id="legend" aria-label="Streams"></ul>
         <div class="scroll" tabindex="0" role="region" aria-label="Effort chart, scrolls sideways on narrow screens">
@@ -46,19 +47,25 @@
       <div class="card-head">
         <div>
           <h2>Edit data</h2>
-          <p class="card-sub">Change the start, end and effort of any block, or the month of a milestone. The chart and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
+          <p class="card-sub">Change the start, end and effort of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart, its timeline and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
         </div>
         <div class="card-actions">
           <button type="button" id="checks-pill" class="pill" aria-label="Logic checks"></button>
           <button type="button" id="reset" class="plain">Reset to original values</button>
         </div>
       </div>
-      <h3 class="spaced">Blocks</h3>
+      <div class="table-tools">
+        <h3>Blocks</h3>
+        <div class="card-actions">
+          <button type="button" id="expand-all" class="plain small">Expand all</button>
+          <button type="button" id="collapse-all" class="plain small">Collapse all</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th scope="col">Block</th>
+              <th scope="col">Block (tick to show on the chart)</th>
               <th scope="col">Start (month)</th>
               <th scope="col">End (month)</th>
               <th scope="col">Effort (1 to 5)</th>
@@ -70,8 +77,8 @@
         </table>
       </div>
 
-      <h3 class="spaced">Milestones</h3>
-      <div class="table-wrap">
+      <h3 class="spaced"><button type="button" class="sr-toggle" id="ms-toggle" aria-expanded="true" aria-controls="ms-wrap"><span class="sr-name">Milestones</span></button></h3>
+      <div class="table-wrap" id="ms-wrap">
         <table>
           <thead>
             <tr>
