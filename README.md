@@ -1,4 +1,4 @@
-# Scaling SaaS: a capability roadmap
+# Scaling SaaS: readiness and capability roadmap
 
 A static page that shows ten streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. A second chart shows the total effort of all active blocks in each month. The page covers the work of moving an internal enterprise tool to a white-label SaaS product.
 
