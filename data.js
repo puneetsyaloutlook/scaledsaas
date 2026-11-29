@@ -26,6 +26,7 @@ window.ROADMAP = {
     { id: 'commercial', name: 'Commercial and go-to-market', intro: 'How the product is priced, sold and passed to partners. It covers partner and customer profiles, a wholesale price list, selection of a pilot partner and the pilot itself, then the partner programme and its wider channels.' },
     { id: 'services', name: 'Services and delivery', intro: 'The people and processes that deliver and support the product once partners sign. It covers the split of support between the provider and partners, delivery for the pilot, training linked to escalation rights, partner success, and support through distributors.' },
     { id: 'operating', name: 'Operating model and organisation', intro: 'How the provider organises itself to run a product business. It covers the test of whether the offering is different enough to justify a separate structure, key leadership roles, service levels and on-call cover, billing, cost allocation, and revenue and tax review.' },
+    { id: 'governance', name: 'Viability governance', intro: 'How the provider sees early whether the product business is working, and who can act on it. It covers the signals to watch and the thresholds agreed in advance, a regular review of those signals, and a check that demand exists before sales spending grows.' },
     { id: 'ai', name: 'AI capability', intro: 'The staged addition of AI features, from a check of foundations to assistive features, step automation and agentic functions. Each stage depends on the one before and on the platform and trust work around it.' }
   ],
   blocks: [
@@ -120,10 +121,14 @@ window.ROADMAP = {
       name: 'Pilot with one partner', short: 'Pilot partner live',
       note: 'One partner runs the product with some of its own customers. The pilot tests multi-tenant operation, partner support and white-label delivery under real use, and it measures the time from signing to first revenue.\n\nIts results decide whether other partners are signed at milestone 2.',
       after: ['p3', 't3'] },
-    { id: 'c4', stream: 'commercial', start: 18, end: 26, effort: 4,
+    { id: 'c4', stream: 'commercial', start: 18, end: 24, effort: 4,
       name: 'Partner programme basics', short: 'Deal rules, enablement',
       note: 'The rules and materials that let a second and third partner sign: deal registration, where a partner records an opportunity so that others do not compete for it, rules for who owns each account, and training and sales material for partner staff.\n\nWithout these, the second partner’s deals can conflict with the first partner’s.',
       after: [] },
+    { id: 'c6', stream: 'commercial', start: 24, end: 26, effort: 1,
+      name: 'Demand evidence check before sales scale-up', short: 'Demand evidence check',
+      note: 'A check, before any increase in sales spending, that partners and customers are already asking for the product. The evidence is the number of partners that signed after using the product, the share of new pipeline that started from product use rather than outbound selling, pilot results, and whether every deal commitment depends only on capabilities that have shipped.\n\nIf the evidence is weak, the programme tiers and distributor work that follow are reduced or delayed. Sales growth is funded on demand that exists, not on a forecast.',
+      after: ['c4'] },
     { id: 'c5', stream: 'commercial', start: 26, end: 36, effort: 4,
       name: 'Programme tiers, distributors and marketplace', short: 'Tiers, distributors',
       note: 'Tiers give larger partners better terms and more support. Distributors sign and support many small partners on the provider’s behalf. Marketplace listings let customers buy through cloud platforms.\n\nThese widen reach once demand is committed. They also add contract and support complexity, so they come last.',
@@ -174,8 +179,18 @@ window.ROADMAP = {
       after: [] },
     { id: 'o6', stream: 'operating', start: 26, end: 30, effort: 2,
       name: 'Structure and continuation review', short: 'Continuation review',
-      note: 'A formal review of the unit against the continuation criteria set in the first block of this stream. The review decides whether the unit continues, changes structure or stops.\n\nThe criteria were agreed at the start, so the decision does not depend on opinions at the time of the review.',
+      note: 'A formal review of the unit against the continuation criteria set in the first block of this stream, using the records of the quarterly viability reviews. The review decides whether the unit continues, changes structure or stops.\n\nThe criteria were agreed at the start, so the decision does not depend on opinions at the time of the review.',
       after: [] },
+
+    /* Viability governance */
+    { id: 'g1', stream: 'governance', start: 0, end: 4, effort: 2,
+      name: 'Viability signals, thresholds and decision rights', short: 'Signals and thresholds',
+      note: 'A short list of signals that show whether the product business is working, each with a threshold agreed before work starts. The signals cover demand (where new pipeline comes from, win rates and sales cycle length), economics (sales cost for each dollar of new recurring revenue, and gross and net retention), and delivery (how much that sales has committed to customers has shipped). The block also names who can slow, change or stop each stream.\n\nAgreeing thresholds in advance means a weak signal leads to a decision, not to a debate about whether the signal matters.',
+      after: [] },
+    { id: 'g2', stream: 'governance', start: 4, end: 36, effort: 1,
+      name: 'Quarterly viability review', short: 'Quarterly review',
+      note: 'A review each quarter of the signals against their thresholds, with input from sales, delivery and support staff as well as the figures. Each review records one of three outcomes for each stream: continue, adjust or stop. The formal continuation review in the operating model stream uses these records.\n\nA regular review finds problems while they are still cheap to fix, for example sales targets that depend on features that have not shipped, or pipeline that comes only from outbound effort.',
+      after: ['g1'] },
 
     /* AI capability */
     { id: 'a1', stream: 'ai', start: 18, end: 22, effort: 2,
@@ -206,7 +221,7 @@ window.ROADMAP = {
       releases: ['p5', 'e5', 'c4', 's3', 'a1'] },
     { id: 'ms3', month: 26, label: 'Milestone 3: demand committed', name: 'Demand committed',
       note: 'A trigger, not a date. The most specialised capabilities start only when demand is committed, so this month moves with the market.',
-      needs: ['t4', 'e5', 'c4'],
+      needs: ['t4', 'e5', 'c6', 'g1'],
       releases: ['t5', 'c5', 'p7'] }
   ]
 };
