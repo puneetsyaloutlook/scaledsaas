@@ -375,8 +375,7 @@
       wireTip(g, function () { tipLines('Milestone ' + (i + 1) + ': ' + ms.name, 'Month ' + ms.vm, 'Select for details'); });
     });
 
-    // At a smaller scale: shade the months after the plan ends, and outline where each
-    // moved block sits in the full plan.
+    // At a smaller scale: shade the months after the plan ends.
     if (pace() < 1) {
       var yTop = HEAD_H, yBot = HEAD_H + L.length * LANE_H;
       if (planEnd < axis) {
@@ -384,12 +383,6 @@
         el('line', { 'class': 'plan-end', x1: X(planEnd), x2: X(planEnd), y1: 6, y2: yBot }, svg);
         el('text', { 'class': 't-end', x: X(planEnd) - 6, y: 48, 'text-anchor': 'end' }, svg, 'Plan ends at month ' + planEnd + ' of ' + fullEnd());
       }
-      shownBlocks().forEach(function (b) {
-        if (b.vs === b.start && b.ve === b.end) { return; }
-        var gy = HEAD_H + laneOf[b.stream] * LANE_H + CENTRE;
-        var gth = b.effort * UNIT;
-        el('rect', { 'class': 'ghost', x: X(b.start) + 1, y: gy - gth / 2, width: Math.max(2, (b.end - b.start) * MW - 2), height: gth, rx: 2 }, svg);
-      });
     }
 
     // Blocks (no text on the chart)

@@ -41,7 +41,6 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .plan-end { stroke: var(--text-primary); stroke-width: 1.5; }
 .t-end { fill: var(--text-primary); font: 600 12px var(--font-sans); }
 .t-end.muted-fill { fill: var(--text-secondary); font-weight: 400; }
-.ghost { fill: none; stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 3 3; }
 .vis { fill: var(--chart-1); }
 :root { --lens-d: #376DA4; --lens-f: #1FA58A; --lens-v: #D9A520; --lens-r: #C94F2B; }
 :root[data-theme="dark"] { --lens-d: #4A8BE0; --lens-f: #22A386; --lens-v: #BC9718; --lens-r: #D9503C; }
