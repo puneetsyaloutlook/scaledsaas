@@ -191,23 +191,34 @@
     tip.style.top = ny + 'px';
   }
   function hideTip() { tip.hidden = true; }
-  function tipLines(title, line, hint) {
+  function tipLines(title) {
     tip.replaceChildren();
     h('div', { 'class': 'tt' }, tip, title);
-    h('div', { 'class': 'tv' }, tip, line);
-    h('div', { 'class': 'muted' }, tip, hint);
+    var rest = Array.prototype.slice.call(arguments, 1);
+    rest.forEach(function (line, i) {
+      h('div', { 'class': i === rest.length - 1 ? 'muted' : 'tv' }, tip, line);
+    });
   }
+  // Touch has no hover: a tap opens the detail layer, so tooltips are mouse and keyboard only.
+  var lastPointer = 'mouse';
+  document.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType; if (e.pointerType !== 'mouse') { hideTip(); } }, true);
+  window.addEventListener('scroll', hideTip, true);
   function wireTip(node, fill) {
-    node.addEventListener('pointerenter', function (e) { fill(); placeTip(e.clientX, e.clientY); });
-    node.addEventListener('pointermove', function (e) { placeTip(e.clientX, e.clientY); });
+    node.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') { return; }
+      fill(); placeTip(e.clientX, e.clientY);
+    });
+    node.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { placeTip(e.clientX, e.clientY); } });
     node.addEventListener('pointerleave', hideTip);
     node.addEventListener('focus', function () {
+      if (lastPointer !== 'mouse' && lastPointer !== 'keyboard') { return; }
       fill();
       var r = node.getBoundingClientRect();
       placeTip(r.left + r.width / 2, r.bottom);
     });
     node.addEventListener('blur', hideTip);
   }
+  document.addEventListener('keydown', function () { lastPointer = 'keyboard'; }, true);
 
   // ---------- Highlight ----------
   function related(id) {
