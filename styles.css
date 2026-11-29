@@ -104,11 +104,13 @@ h3.spaced { margin: var(--space-lg) 0 var(--space-xs); }
 .conflicts ul { margin: var(--space-xs) 0 0; padding-inline-start: var(--space-md); }
 .conflicts li { margin-bottom: var(--space-xs); }
 .row-conflict { color: var(--text-primary); font-size: var(--text-sm); margin: var(--space-xs) 0 0; font-weight: 400; }
+.name-row { display: flex; align-items: flex-start; gap: var(--space-xs); }
+.pd-btn.info-btn { flex: none; width: var(--layout-touch); min-height: var(--layout-touch); padding: 0; justify-content: center; margin: calc(-1 * var(--space-sm-md)) 0; color: var(--text-secondary); }
+.pd-btn.info-btn:hover { color: var(--text-primary); }
 .hint { color: var(--text-secondary); font-size: var(--text-sm); margin-top: var(--space-xs); }
 .pd-table tr.off th.blk, .pd-table tr.off td { color: var(--text-secondary); }
 .pd-table tr.bad th, .pd-table tr.bad td { background: var(--status-error-bg); }
 .pd-table .pd-input { width: 88px; }
-.pd-table td.note { min-width: 320px; color: var(--text-secondary); }
 .json summary { cursor: pointer; margin-top: var(--space-lg); color: var(--text-secondary); min-height: var(--layout-touch); display: flex; align-items: center; }
 .json textarea { width: 100%; height: auto; min-height: 0; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.5; padding: var(--space-sm-md); }
 

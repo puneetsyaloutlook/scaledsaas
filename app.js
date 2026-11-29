@@ -692,6 +692,12 @@
   var headRefs = {};      // stream id -> { box, sum, btn }
   var msRefs = [];        // milestone rows
 
+  function infoButton(parent, label, onOpen) {
+    var btn = h('button', { type: 'button', 'class': 'pd-btn pd-btn--tertiary info-btn', 'aria-label': 'About ' + label }, parent);
+    icon(btn, 'info', 'sm');
+    btn.addEventListener('click', onOpen);
+    return btn;
+  }
   function chevron(parent) { icon(parent, 'chevron-down', 'sm'); }
 
   function numInput(value, min, max, label, onChange) {
@@ -723,7 +729,7 @@
     msRefs = [];
     state.streams.forEach(function (s) {
       var hr = h('tr', { 'class': 'stream-row' }, tb);
-      var th = h('th', { colspan: 7, scope: 'colgroup' }, hr);
+      var th = h('th', { colspan: 6, scope: 'colgroup' }, hr);
       var wrap = h('div', { 'class': 'sr-row' }, th);
       var btn = h('button', { type: 'button', 'class': 'sr-toggle', 'aria-expanded': 'true' }, wrap);
       chevron(btn);
@@ -743,11 +749,13 @@
       state.blocks.filter(function (b) { return b.stream === s.id; }).forEach(function (b) {
         var tr = h('tr', { 'data-id': b.id, 'data-stream': s.id }, tb);
         var nameCell = h('th', { scope: 'row', 'class': 'blk' }, tr);
-        var inc = h('label', { 'class': 'pd-choice' }, nameCell);
+        var nameRow = h('div', { 'class': 'name-row' }, nameCell);
+        var inc = h('label', { 'class': 'pd-choice' }, nameRow);
         var cb = h('input', { type: 'checkbox', 'aria-label': 'Show “' + b.name + '” on the chart' }, inc);
         var nm = h('span', null, inc);
         h('span', null, nm, b.name);
-        var hint = h('div', { 'class': 'hint' }, nm);
+        infoButton(nameRow, b.name, function () { openBlock(b.id); });
+        var hint = h('div', { 'class': 'hint' }, nameCell);
         cb.addEventListener('change', function () { b.hidden = !cb.checked; refresh(); });
         h('td', null, tr).appendChild(numInput(b.start, 0, CAP - 1, b.name + ' start month', function (v) { b.start = v; refresh(); }));
         h('td', null, tr).appendChild(numInput(b.end, 1, CAP, b.name + ' end month', function (v) { b.end = v; refresh(); }));
@@ -759,7 +767,6 @@
         });
         sel.addEventListener('change', function () { b.lens = sel.value; if (b.lens2 === b.lens) { b.lens2 = null; } refresh(); });
         h('td', null, tr, (b.after && b.after.length) ? names(b.after).join('; ') : 'None');
-        h('td', { 'class': 'note' }, tr, b.note.replace(/\n\n/g, ' '));
         rowRefs[b.id] = { tr: tr, box: cb, hint: hint };
       });
     });
@@ -769,12 +776,13 @@
     state.milestones.forEach(function (m, i) {
       var tr = h('tr', null, mb);
       var th = h('th', { scope: 'row', 'class': 'blk' }, tr);
-      h('span', null, th, 'Milestone ' + (i + 1) + ': ' + m.name);
+      var msRow = h('div', { 'class': 'name-row' }, th);
+      h('span', null, msRow, 'Milestone ' + (i + 1) + ': ' + m.name);
+      infoButton(msRow, 'Milestone ' + (i + 1), function () { openMilestone(i); });
       var hint = h('div', { 'class': 'hint' }, th);
       h('td', null, tr).appendChild(numInput(m.month, 0, CAP, 'Milestone ' + (i + 1) + ' month', function (v) { m.month = v; refresh(); }));
       h('td', null, tr, names(m.needs).join('; '));
       h('td', null, tr, names(m.releases).join('; '));
-      h('td', { 'class': 'note' }, tr, m.note);
       msRefs.push({ tr: tr, hint: hint, m: m });
     });
     collapsed = {};
