@@ -216,3 +216,6 @@ button.row:active { background: var(--surface-quiet); box-shadow: none; }
   .report-toc { display: none; }
   .report-layout { display: block; }
 }
+
+.reset-at { display: block; margin-top: var(--space-xs); padding-left: 0; font-size: 13px; }
+.reset-at[hidden] { display: none; }

@@ -111,8 +111,8 @@
           <thead>
             <tr>
               <th scope="col">Capability (tick to show on the roadmap)</th>
-              <th scope="col">Start (full plan)</th>
-              <th scope="col">End (full plan)</th>
+              <th scope="col" id="th-start">Start</th>
+              <th scope="col" id="th-end">End</th>
               <th scope="col">Effort (1 to 5)</th>
               <th scope="col">Main lens</th>
               <th scope="col">Needs first</th>
@@ -129,7 +129,7 @@
           <thead>
             <tr>
               <th scope="col">Milestone</th>
-              <th scope="col">Month</th>
+              <th scope="col" id="th-month">Month</th>
               <th scope="col">Finished by then</th>
               <th scope="col">Starts at or after</th>
             </tr>
@@ -986,7 +986,7 @@
 </tbody>
 </table></div>
 <p>The work that stays at every scale is the work any outside client will check before it signs or relies on after: the tenant model, identity and audit, branding, accessibility conformance, contracts, security evidence and audits, reliability and recovery, the pilot, the operating model, viability governance and the AI foundations. Inference: a small number of large clients can make some of this work harder rather than easier. Large clients are more likely to ask for dedicated hosting, data residency and sector certifications, and the loss of one client has a larger effect on revenue, so concentration tracking and viability governance matter more.</p>
-<p>The control also shortens the plan. The months in Edit inputs are for the full plan at 100 or more clients. At a smaller scale, each start month and the length of each capability are multiplied by a pace for that scale: 0.6 at about 5 clients and 0.8 at 10 to 50 clients. Fifteen capabilities keep their full length, because their length does not depend on the number of clients: the core platform (the tenant model, identity and configuration), IP assignments, security evidence, the SOC 2 or ISO 27001 audit, government and sector certifications, the pilot, moving the parent onto the product, the accessibility conformance report and the four AI capabilities. Every capability still starts after the work and milestones it needs. The roadmap keeps the full calendar on its time axis and shades the months after the shorter plan ends.</p>
+<p>The control also shortens the plan. The months in Edit inputs are for the full plan at 100 or more clients. At a smaller scale, each start month and the length of each capability are multiplied by a pace for that scale: 0.6 at about 5 clients and 0.8 at 10 to 50 clients. Fifteen capabilities keep their full length, because their length does not depend on the number of clients: the core platform (the tenant model, identity and configuration), IP assignments, security evidence, the SOC 2 or ISO 27001 audit, government and sector certifications, the pilot, moving the parent onto the product, the accessibility conformance report and the four AI capabilities. Every capability still starts after the work and milestones it needs. The roadmap keeps the full calendar on its time axis and shades the months after the shorter plan ends. The shortened plan is a starting point. At a smaller scale, Edit inputs shows the months for that scale, and any month can be changed, including into the months after the shortened plan ends. A change made at one scale applies only to that scale.</p>
 <p>On these values the plan takes 31 months at about 5 clients and 33 months at 10 to 50 clients, against 36 for the full plan. The audit and certification lead times set most of the remaining length, and the pilot sets the timing of the first milestone. The pace values and the choice of fixed-length capabilities are this report's judgement.</p>
 <h4 id="r-dependencies-and-milestones-link-the-capabilities" class="pd-h3">Dependencies and milestones link the capabilities</h4>
 <p>Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit inputs shows a scheduling conflict when an edit breaks one of these links.</p>

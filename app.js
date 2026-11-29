@@ -102,24 +102,30 @@
   // starts after the blocks and milestones it needs. At pace 1 this returns the full plan.
   var planEnd = 0;
   function pace() { var sc = SCALES[scaleIdx(state.scale)]; return sc && sc.pace ? sc.pace : 1; }
+  // Months set by hand at a smaller scale replace the shortened months for that scale.
+  function setAt(b) { return pace() < 1 && b.at && b.at[state.scale] ? b.at[state.scale] : null; }
+  function msAt(m) { return pace() < 1 && m.at && m.at[state.scale] != null ? m.at[state.scale] : null; }
+  function baseStart(b) { var o = setAt(b); return o ? o.start : Math.round(b.start * pace()); }
+  function baseMonth(m) { var o = msAt(m); return o != null ? o : Math.round(m.month * pace()); }
   function schedule() {
     var f = pace();
     var list = shownBlocks().slice().sort(function (a, c) { return a.start - c.start || a.end - c.end; });
     list.forEach(function (b) {
-      b.dur = b.fixed ? b.end - b.start : Math.max(1, Math.round((b.end - b.start) * f));
-      b.vs = Math.round(b.start * f); b.ve = b.vs + b.dur;
+      var o = setAt(b);
+      b.dur = o ? Math.max(1, o.end - o.start) : b.fixed ? b.end - b.start : Math.max(1, Math.round((b.end - b.start) * f));
+      b.vs = baseStart(b); b.ve = b.vs + b.dur;
     });
-    state.milestones.forEach(function (m) { m.vm = Math.round(m.month * f); });
+    state.milestones.forEach(function (m) { m.vm = baseMonth(m); });
     for (var pass = 0; pass < 30; pass++) {
       var moved = false;
       state.milestones.forEach(function (m) {
-        var v = Math.round(m.month * f);
+        var v = baseMonth(m);
         shownList(m.needs).forEach(function (d) { if (!d.untilEnd && d.ve > v) { v = d.ve; } });
         if (v !== m.vm) { m.vm = v; moved = true; }
       });
       var lastInStream = {};
       list.forEach(function (b) {
-        var s = Math.round(b.start * f);
+        var s = baseStart(b);
         shownList(b.after || []).forEach(function (d) { if (d.ve > s) { s = d.ve; } });
         var prev = lastInStream[b.stream];
         if (prev && prev.ve > s) { s = prev.ve; }
@@ -153,6 +159,7 @@
     var end = 0;
     state.blocks.forEach(function (b) { if (!b.hidden && b.end > end) { end = b.end; } });
     state.milestones.forEach(function (m) { if (milestoneShown(m) && m.month > end) { end = m.month; } });
+    if (planEnd > end) { end = planEnd; }
     if (end === 0) { end = state.months; }
     return Math.max(MIN_AXIS, Math.ceil(end / 6) * 6);
   }
@@ -381,7 +388,7 @@
       if (planEnd < axis) {
         el('rect', { 'class': 'beyond', x: X(planEnd), y: yTop, width: (axis - planEnd) * MW, height: yBot - yTop }, svg);
         el('line', { 'class': 'plan-end', x1: X(planEnd), x2: X(planEnd), y1: 6, y2: yBot }, svg);
-        el('text', { 'class': 't-end', x: X(planEnd) - 6, y: 48, 'text-anchor': 'end' }, svg, 'Plan ends at month ' + planEnd + ' of ' + fullEnd());
+        el('text', { 'class': 't-end', x: X(planEnd) - 6, y: 48, 'text-anchor': 'end' }, svg, 'Plan ends at month ' + planEnd + (planEnd > fullEnd() ? ', after month ' + fullEnd() + ' in the full plan' : ' of ' + fullEnd()));
       }
     }
 
@@ -805,8 +812,18 @@
         infoButton(nameRow, b.name, function () { openBlock(b.id); });
         var hint = h('div', { 'class': 'hint' }, nameCell);
         cb.addEventListener('change', function () { b.hidden = !cb.checked; refresh(); });
-        h('td', null, tr).appendChild(numInput(b.start, 0, CAP - 1, b.name + ' start month', function (v) { b.start = v; refresh(); }));
-        h('td', null, tr).appendChild(numInput(b.end, 1, CAP, b.name + ' end month', function (v) { b.end = v; refresh(); }));
+        var reset = h('button', { type: 'button', 'class': 'pd-btn pd-btn--tertiary reset-at', hidden: '' }, nameCell, 'Use the shortened full plan');
+        reset.addEventListener('click', function () { if (b.at) { delete b.at[state.scale]; } refresh(); });
+        var sIn = numInput(b.start, 0, CAP - 1, b.name + ' start month', function (v) {
+          if (pace() < 1) { putAt(b, v, Math.max(v + 1, viewEnd(b))); } else { b.start = v; }
+          refresh();
+        });
+        var eIn = numInput(b.end, 1, CAP, b.name + ' end month', function (v) {
+          if (pace() < 1) { var s0 = viewStart(b); putAt(b, Math.min(s0, v - 1), v); } else { b.end = v; }
+          refresh();
+        });
+        h('td', null, tr).appendChild(sIn);
+        h('td', null, tr).appendChild(eIn);
         h('td', null, tr).appendChild(numInput(b.effort, 1, 5, b.name + ' effort', function (v) { b.effort = Math.max(1, Math.min(5, v)); refresh(); }));
         var sel = h('select', { 'class': 'pd-input lens-select', 'aria-label': b.name + ' main lens' }, h('td', null, tr));
         LENSES.forEach(function (l) {
@@ -815,7 +832,7 @@
         });
         sel.addEventListener('change', function () { b.lens = sel.value; if (b.lens2 === b.lens) { b.lens2 = null; } refresh(); });
         h('td', null, tr, (b.after && b.after.length) ? names(b.after).join('; ') : 'None');
-        rowRefs[b.id] = { tr: tr, box: cb, hint: hint };
+        rowRefs[b.id] = { tr: tr, box: cb, hint: hint, s: sIn, e: eIn, reset: reset };
       });
     });
 
@@ -828,15 +845,33 @@
       h('span', null, msRow, 'Milestone ' + (i + 1) + ': ' + m.name);
       infoButton(msRow, 'Milestone ' + (i + 1), function () { openMilestone(i); });
       var hint = h('div', { 'class': 'hint' }, th);
-      h('td', null, tr).appendChild(numInput(m.month, 0, CAP, 'Milestone ' + (i + 1) + ' month', function (v) { m.month = v; refresh(); }));
+      var mReset = h('button', { type: 'button', 'class': 'pd-btn pd-btn--tertiary reset-at', hidden: '' }, th, 'Use the shortened full plan');
+      mReset.addEventListener('click', function () { if (m.at) { delete m.at[state.scale]; } refresh(); });
+      var mIn = numInput(m.month, 0, CAP, 'Milestone ' + (i + 1) + ' month', function (v) {
+        if (pace() < 1) { m.at = m.at || {}; m.at[state.scale] = v; } else { m.month = v; }
+        refresh();
+      });
+      h('td', null, tr).appendChild(mIn);
       h('td', null, tr, names(m.needs).join('; '));
       h('td', null, tr, names(m.releases).join('; '));
-      msRefs.push({ tr: tr, hint: hint, m: m });
+      msRefs.push({ tr: tr, hint: hint, m: m, inp: mIn, reset: mReset });
     });
     collapsed = {};
   }
 
+  function putAt(b, s, e) { b.at = b.at || {}; b.at[state.scale] = { start: Math.max(0, s), end: Math.max(s + 1, e) }; }
+  function viewStart(b) { return pace() >= 1 ? b.start : shown(b) && b.vs != null ? b.vs : baseStart(b); }
+  function viewEnd(b) {
+    if (pace() >= 1) { return b.end; }
+    if (shown(b) && b.ve != null) { return b.ve; }
+    var o = setAt(b); return o ? o.end : baseStart(b) + (b.fixed ? b.end - b.start : Math.max(1, Math.round((b.end - b.start) * pace())));
+  }
+  function setVal(inp, v) { if (document.activeElement !== inp && String(inp.value) !== String(v)) { inp.value = v; } }
   function updateTables() {
+    var small = pace() < 1;
+    $('#th-start').textContent = small ? 'Start, ' + scaleName(state.scale).toLowerCase() : 'Start';
+    $('#th-end').textContent = small ? 'End, ' + scaleName(state.scale).toLowerCase() : 'End';
+    $('#th-month').textContent = small ? 'Month, ' + scaleName(state.scale).toLowerCase() : 'Month';
     state.blocks.forEach(function (b) {
       var r = rowRefs[b.id];
       if (!r) { return; }
@@ -844,12 +879,14 @@
       r.box.checked = shown(b);
       r.box.disabled = !inS;
       r.tr.classList.toggle('off', !shown(b));
+      setVal(r.s, viewStart(b)); setVal(r.e, viewEnd(b));
+      r.reset.hidden = !setAt(b);
       var dependants = shownBlocks().filter(function (o) { return (o.after || []).indexOf(b.id) >= 0; });
       r.hint.textContent = !inS
         ? 'Not needed at ' + scaleName(state.scale) + '. Needed from ' + scaleName(b.scale) + '.'
         : (!shown(b) && dependants.length)
           ? 'Hidden from the chart. These capabilities need it first, and their dates have not changed: ' + dependants.map(function (d) { return d.name; }).join('; ') + '.'
-          : (!shown(b) ? 'Hidden from the chart.' : '');
+          : (!shown(b) ? 'Hidden from the chart.' : setAt(b) ? 'Months set by hand for ' + scaleName(state.scale).toLowerCase() + '.' : '');
     });
     state.streams.forEach(function (s) {
       var all = state.blocks.filter(function (b) { return b.stream === s.id && inScale(b); });
@@ -859,7 +896,7 @@
       ref.box.checked = on.length === all.length;
       ref.box.indeterminate = on.length > 0 && on.length < all.length;
       var range = on.length
-        ? ', months ' + Math.min.apply(null, on.map(function (b) { return b.start; })) + ' to ' + Math.max.apply(null, on.map(function (b) { return b.end; }))
+        ? ', months ' + Math.min.apply(null, on.map(viewStart)) + ' to ' + Math.max.apply(null, on.map(viewEnd))
         : '';
       ref.box.disabled = !all.length;
       ref.sum.textContent = on.length + ' of ' + all.length + ' shown' + range + (out ? '; ' + out + ' not needed at this scale' : '');
@@ -867,7 +904,9 @@
     msRefs.forEach(function (r) {
       var on = milestoneShown(r.m);
       r.tr.classList.toggle('off', !on);
-      r.hint.textContent = on ? '' : 'Not shown: every block it refers to is hidden.';
+      setVal(r.inp, small && r.m.vm != null ? r.m.vm : small ? baseMonth(r.m) : r.m.month);
+      r.reset.hidden = msAt(r.m) == null;
+      r.hint.textContent = !on ? 'Not shown: every block it refers to is hidden.' : msAt(r.m) != null ? 'Month set by hand for ' + scaleName(state.scale).toLowerCase() + '.' : '';
     });
   }
 
@@ -897,9 +936,9 @@
       note.textContent = mine.map(function (p) { return p.text; }).join(' ');
     });
     var out = {
-      blocks: state.blocks.map(function (b) { return { id: b.id, start: b.start, end: b.end, effort: b.effort, lens: b.lens, hidden: !!b.hidden }; }),
+      blocks: state.blocks.map(function (b) { var o = { id: b.id, start: b.start, end: b.end, effort: b.effort, lens: b.lens, hidden: !!b.hidden }; if (b.at && Object.keys(b.at).length) { o.at = b.at; } return o; }),
       scale: state.scale,
-      milestones: state.milestones.map(function (m) { return { id: m.id, month: m.month }; })
+      milestones: state.milestones.map(function (m) { var o = { id: m.id, month: m.month }; if (m.at && Object.keys(m.at).length) { o.at = m.at; } return o; })
     };
     $('#json').value = JSON.stringify(out, null, 2);
   }
@@ -919,6 +958,7 @@
     }
     renderChecks();
     updateTables();
+    scaleNote();
   }
 
   // ---------- Controls ----------
@@ -957,10 +997,11 @@
       h('span', null, btn, sc.name);
       btn.addEventListener('click', function () { state.scale = sc.id; buildScaleBar(); refresh(); });
     });
+  }
+  function scaleNote() {
     var cur = SCALES[scaleIdx(state.scale)];
     var outN = state.blocks.filter(function (b) { return !inScale(b); }).length;
-    schedule();
-    var lenTxt = planEnd < fullEnd() ? ' The plan takes ' + planEnd + ' months, against ' + fullEnd() + ' for the full plan.' : '';
+    var lenTxt = planEnd !== fullEnd() ? ' The plan takes ' + planEnd + ' months, against ' + fullEnd() + ' for the full plan.' : '';
     $('#scale-note-text').textContent = 'Showing the plan for ' + cur.name.charAt(0).toLowerCase() + cur.name.slice(1) + '.' + lenTxt + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' not needed at this scale and are left out.' : ' Every capability is included.');
     $('#scale-def').textContent = cur.def + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' left out at this scale.' : ' Every capability is included.');
   }
@@ -986,7 +1027,8 @@
         bullets(section(body, 'Inputs'), [
           'Client scale: how many clients the organisation aims to serve. Capabilities not needed at that scale are left out of the roadmap.',
           'Capabilities: change the start, end, effort and main lens, or untick one to take it off the roadmap. The info icon opens its description.',
-          'Months are for the full plan at 100 or more clients. At a smaller scale the roadmap shortens the plan from these months: work that depends on the number of clients takes less time and starts sooner, while fixed-length work such as audits, certifications, the core platform and the pilot keeps its length.',
+          'Months are for the selected scale. At 100 or more clients they are the full plan. At a smaller scale the roadmap starts from a shortened copy of the full plan: work that depends on the number of clients takes less time and starts sooner, while fixed-length work such as audits, certifications, the core platform and the pilot keeps its length.',
+          'At a smaller scale you can change any month, including into the months after the shortened plan ends. Your change applies only to that scale and does not change the full plan. Use the shortened full plan removes it.',
           'Milestones: change the month of each milestone.'
         ]);
         bullets(section(body, 'Conflicts'), ['If a change makes work start before the work it needs has finished, or breaks a milestone, the conflict is listed above the table and on the rows involved.']);
