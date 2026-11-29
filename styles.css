@@ -50,7 +50,6 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .block.second .vis { opacity: 0.55; }
 .scale-bar { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: var(--space-xs) var(--space-sm-md); margin: 0 0 var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border-default); }
 .scale-note { margin: 0 0 var(--space-sm); font-weight: 600; }
-.scale-note .link-btn { display: inline-flex; min-height: var(--layout-touch); padding: 0 var(--space-xs); font-weight: 400; vertical-align: middle; }
 .scale-bar .pd-seg button, .lens-bar .pd-seg button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); white-space: nowrap; }
 .scale-def { grid-column: 2 / -1; margin: 0; color: var(--text-secondary); font-size: var(--text-sm); max-width: var(--layout-measure); }
 .lens-bar .pd-seg { overflow-x: auto; }

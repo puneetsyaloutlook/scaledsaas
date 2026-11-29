@@ -906,7 +906,6 @@
     $('#scale-def').textContent = cur.def + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' left out at this scale.' : ' Every capability is included.');
   }
   buildScaleBar();
-  $('#scale-change').addEventListener('click', function () { setView('table'); $('#scale-seg button[aria-pressed="true"]').focus(); });
   (function buildLensBar() {
     var seg = $('#lens-seg');
     var opts = [{ id: null, name: 'All' }].concat(LENSES);
