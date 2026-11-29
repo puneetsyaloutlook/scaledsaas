@@ -28,6 +28,7 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .t2.knock { paint-order: stroke; stroke: var(--chart-wash); stroke-width: 4px; }
 .t-lane { fill: var(--text-primary); font: 600 14px var(--font-sans); }
 .t-ms { fill: var(--text-primary); font: italic 500 12px var(--font-sans); paint-order: stroke; stroke: var(--chart-wash); stroke-width: 4px; }
+.t-head { fill: var(--text-secondary); font: 600 12px var(--font-sans); }
 .vis { fill: var(--chart-1); }
 .hit { fill: transparent; }
 .block .vis { transition: opacity var(--motion-base) var(--ease-out); }

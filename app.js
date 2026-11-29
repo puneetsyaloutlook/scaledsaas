@@ -207,7 +207,7 @@
     var laneOf = {};
     L.forEach(function (l, k) { laneOf[l.s.id] = k; });
     var W = width();
-    var H = HEAD_H + L.length * LANE_H + 8;
+    var H = HEAD_H + L.length * LANE_H + 32;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
@@ -226,14 +226,15 @@
     var m, y;
     for (y = 0; y * 12 < axis; y++) {
       var span = Math.min(12, axis - y * 12);
-      el('text', { 'class': 't2', x: X(12 * y + span / 2), y: 14, 'text-anchor': 'middle' }, svg, 'Year ' + (y + 1));
+      el('text', { 'class': 't2', x: X(12 * y + span / 2), y: HEAD_H + L.length * LANE_H + 22, 'text-anchor': 'middle' }, svg, 'Year ' + (y + 1));
     }
     for (m = 0; m <= axis; m += step) {
       el('line', { 'class': 'grid-line', x1: X(m), x2: X(m), y1: HEAD_H - 6, y2: HEAD_H + L.length * LANE_H }, svg);
       el('text', { 'class': 't2 knock', x: X(m), y: 62, 'text-anchor': 'middle' }, svg, String(m));
     }
     el('line', { 'class': 'axis-line', x1: X(0), x2: X(axis), y1: HEAD_H, y2: HEAD_H }, svg);
-    el('text', { 'class': 't2', x: 8, y: 62 }, svg, 'Month');
+    el('text', { 'class': 't2', x: X(axis / 2), y: 14, 'text-anchor': 'middle' }, svg, 'Month');
+    el('text', { 'class': 't-head', x: 8, y: 62 }, svg, 'Capabilities');
 
     // Lanes: separator and a selectable stream name
     L.forEach(function (l, k) {
