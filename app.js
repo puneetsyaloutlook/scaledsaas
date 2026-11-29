@@ -444,7 +444,8 @@
         pips(facts, b.effort, si);
         h('span', { 'class': 'muted' }, facts, 'Effort ' + b.effort + ' of 5');
 
-        h('p', { 'class': 'lead' }, section(body, 'What it covers'), b.note);
+        var what = section(body, 'What it is and why it is needed');
+        b.note.split('\n\n').forEach(function (para) { h('p', { 'class': 'lead' }, what, para); });
 
         if (b.after && b.after.length) {
           var n = section(body, 'Needs first');
@@ -537,6 +538,13 @@
           'Diamonds are milestones. Milestones 1 and 2 are conditions on progress. Milestone 3 is a trigger set by committed demand, so its month moves with the market.',
           'The lower chart adds up the effort of every active block in each month.',
           'A dependency means a block cannot start until another has ended. Hover or focus a block to see its links, or switch all of them on.'
+        ]);
+        bullets(section(body, 'Terms'), [
+          'Provider: the organisation that owns the tool and sells it.',
+          'Partner: an organisation that resells the product under its own brand.',
+          'Customer organisation: a customer of a partner.',
+          'End user: a person who uses the product inside a customer organisation.',
+          'Tenant: a separate space in the product for one party, arranged in four levels from provider to end user.'
         ]);
         bullets(section(body, 'What the numbers mean'), [
           'Months count from the decision to commercialise the tool (month 0).',
