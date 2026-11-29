@@ -77,7 +77,7 @@ h3.spaced { margin: var(--space-lg) 0 var(--space-xs); }
 .json textarea { width: 100%; height: auto; min-height: 0; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.5; padding: var(--space-sm-md); }
 
 /* Detail layers (native dialog with the Dialog component's look) */
-dialog.pd-dialog { margin: auto; color: var(--text-primary); }
+dialog.pd-dialog { margin: auto; color: var(--text-primary); width: min(calc(100vw - 2 * var(--space-md)), 760px); }
 dialog.pd-dialog::backdrop { background: var(--scrim); }
 .mhead { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm-md); }
 .mhead .pd-btn { flex: none; margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)) 0 0; width: var(--layout-touch); padding: 0; justify-content: center; color: var(--text-primary); }
