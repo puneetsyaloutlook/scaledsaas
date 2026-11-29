@@ -642,18 +642,30 @@
   }
 
   // ---------- Controls ----------
-  function setView(view) {
+  var tabButtons = [$('#view-chart'), $('#view-table')];
+  function setView(view, focus) {
     var chart = view === 'chart';
     closeAll();
     $('#chart-view').hidden = !chart;
     $('#table-view').hidden = chart;
-    $('#deps-label').hidden = !chart;
-    $('#view-chart').setAttribute('aria-pressed', String(chart));
-    $('#view-table').setAttribute('aria-pressed', String(!chart));
+    tabButtons.forEach(function (b, i) {
+      var on = (i === 0) === chart;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) { b.focus(); }
+    });
     hideTip();
   }
-  $('#view-chart').addEventListener('click', function () { setView('chart'); });
-  $('#view-table').addEventListener('click', function () { setView('table'); });
+  tabButtons.forEach(function (b, i) {
+    b.addEventListener('click', function () { setView(i === 0 ? 'chart' : 'table'); });
+    b.addEventListener('keydown', function (e) {
+      var next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { next = 1 - i; }
+      else if (e.key === 'Home') { next = 0; }
+      else if (e.key === 'End') { next = 1; }
+      if (next >= 0) { e.preventDefault(); setView(next === 0 ? 'chart' : 'table', true); }
+    });
+  });
   $('#show-deps').addEventListener('change', function () { $('#ribbon').classList.toggle('nodeps', !this.checked); });
   $('#reset').addEventListener('click', function () {
     closeAll();
