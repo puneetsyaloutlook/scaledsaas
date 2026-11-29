@@ -507,6 +507,7 @@
     openModal({
       kicker: 'Stream', title: state.streams[si].name,
       build: function (body) {
+        if (state.streams[si].intro) { h('p', null, body, state.streams[si].intro); }
         var facts = h('div', { 'class': 'facts' }, body);
         h('span', { 'class': 'tv' }, facts, 'Months ' + start + ' to ' + end);
         h('span', { 'class': 'muted' }, facts, list.length === total ? list.length + ' blocks' : list.length + ' of ' + total + ' blocks shown');

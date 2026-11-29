@@ -6,6 +6,8 @@
   Effort is a relative scale from 1 to 5 with no unit. Months and effort are
   planning assumptions, not measurements.
 
+  Each stream has an `intro`: one or two sentences shown at the top of its detail layer.
+
   A block can also have `hidden: true`. Hidden blocks are left off the chart and out of
   the checks. The time axis, lanes and effort chart adjust to the blocks that are shown.
 
@@ -18,13 +20,13 @@
 window.ROADMAP = {
   months: 36,
   streams: [
-    { id: 'platform', name: 'Product platform' },
-    { id: 'experience', name: 'Experience design' },
-    { id: 'trust', name: 'Trust, legal and compliance' },
-    { id: 'commercial', name: 'Commercial and go-to-market' },
-    { id: 'services', name: 'Services and delivery' },
-    { id: 'operating', name: 'Operating model and organisation' },
-    { id: 'ai', name: 'AI capability' }
+    { id: 'platform', name: 'Product platform', intro: 'The technical base that lets one product serve many organisations. It covers the tenant structure, sign-in and permissions, configuration, the provisioning and metering interfaces, release control per tenant, extension points, and dedicated hosting for customers that need it.' },
+    { id: 'experience', name: 'Experience design', intro: 'How partners and their customers see and use the product. It starts with research on the people involved, then adds theming, a guided administration console, rebrandable templates and help, and an accessibility conformance report.' },
+    { id: 'trust', name: 'Trust, legal and compliance', intro: 'The legal and security evidence that partners and their customers will ask for before they buy. It covers research agreements, ownership of intellectual property, standard terms, security evidence and an incident process, then audited certifications.' },
+    { id: 'commercial', name: 'Commercial and go-to-market', intro: 'How the product is priced, sold and passed to partners. It covers partner and customer profiles, a wholesale price list, selection of a pilot partner and the pilot itself, then the partner programme and its wider channels.' },
+    { id: 'services', name: 'Services and delivery', intro: 'The people and processes that deliver and support the product once partners sign. It covers the split of support between the provider and partners, delivery for the pilot, training linked to escalation rights, partner success, and support through distributors.' },
+    { id: 'operating', name: 'Operating model and organisation', intro: 'How the provider organises itself to run a product business. It covers the test of whether the offering is different enough to justify a separate structure, key leadership roles, service levels and on-call cover, billing, cost allocation, and revenue and tax review.' },
+    { id: 'ai', name: 'AI capability', intro: 'The staged addition of AI features, from a check of foundations to assistive features, step automation and agentic functions. Each stage depends on the one before and on the platform and trust work around it.' }
   ],
   blocks: [
     /* Product platform */
