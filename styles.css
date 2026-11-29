@@ -85,7 +85,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
   border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 14px; cursor: pointer;
 }
 .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
-#chart-view > .check { margin-bottom: 12px; }
+#chart-view .chart-options { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
 .check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 button.plain {
   font: inherit; color: var(--ink); background: transparent;

@@ -15,7 +15,6 @@
         <h1>Scaling SaaS: a capability roadmap</h1>
         <button type="button" id="theme" class="icon-btn" aria-label="Colour theme: auto. Select to change."></button>
       </div>
-      <p class="sub"><button type="button" class="link" id="open-about">How to read this</button></p>
     </header>
 
     <div class="tabs" role="tablist" aria-label="Views">
@@ -24,7 +23,10 @@
     </div>
 
     <section id="chart-view" role="tabpanel" aria-labelledby="view-chart">
-      <label class="check" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
+      <div class="chart-options">
+        <label class="check" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
+        <button type="button" class="link" id="open-about">How to read this</button>
+      </div>
       <article class="card">
         <div class="scroll" tabindex="0" role="region" aria-label="Streams chart, scrolls sideways on narrow screens">
           <svg id="ribbon" role="group" aria-labelledby="ribbon-title"><title id="ribbon-title">Ribbon roadmap with seven streams over 36 months</title></svg>
