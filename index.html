@@ -3,52 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ribbon roadmap: internal tool to white-label SaaS</title>
-  <meta name="description" content="Seven streams of work over 36 months for turning an internally used enterprise tool into a white-label SaaS product. Thickness shows relative effort.">
+  <title>Scaling SaaS: a capability roadmap</title>
+  <meta name="description" content="A capability roadmap: seven streams of work over 36 months for scaling an internal enterprise tool into a white-label SaaS product.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="page">
     <header class="head">
-      <h1>Ribbon roadmap: internal tool to white-label SaaS</h1>
-      <p class="sub">Seven streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. Based on the staged path in the research report.</p>
-      <p class="assume"><strong>Draft assumptions.</strong> The research found no data on how long or how costly these steps are. The months and the 1 to 5 effort scale follow the dependency logic of the report, so treat them as starting values. Change them in the table view.</p>
+      <div class="head-row">
+        <h1>Scaling SaaS: a capability roadmap</h1>
+        <button type="button" id="theme" class="icon-btn" aria-label="Colour theme: auto. Select to change."></button>
+      </div>
+      <p class="sub">Seven streams of work over 36 months, from an internal tool to a white-label SaaS product. Thickness shows relative effort. Select a block, a milestone or a stream name for details. <button type="button" class="link" id="open-about">How to read this</button></p>
     </header>
 
     <div class="controls" role="group" aria-label="View options">
       <div class="seg" role="group" aria-label="View">
         <button type="button" id="view-chart" aria-pressed="true">Chart</button>
-        <button type="button" id="view-table" aria-pressed="false">Table</button>
+        <button type="button" id="view-table" aria-pressed="false">Edit data</button>
       </div>
-      <label class="check"><input type="checkbox" id="show-deps" checked> Show dependencies</label>
-      <button type="button" id="theme" class="plain" aria-label="Colour theme">Theme: auto</button>
-      <button type="button" id="reset" class="plain">Reset to original values</button>
+      <label class="check" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
+      <button type="button" id="checks-pill" class="pill" aria-label="Logic checks"></button>
     </div>
-
-    <ul class="legend" id="legend" aria-label="Streams"></ul>
 
     <section id="chart-view" aria-label="Chart view">
       <article class="card">
-        <h2>Streams over time</h2>
-        <p class="card-sub">Months from the decision to commercialise the tool. Labels are dropped where a block is too short. Hover or focus a block for detail, or use the table view.</p>
         <div class="scroll" tabindex="0" role="region" aria-label="Streams chart, scrolls sideways on narrow screens">
-          <svg id="ribbon" role="img" aria-labelledby="ribbon-title"><title id="ribbon-title">Ribbon roadmap with seven streams over 36 months</title></svg>
+          <svg id="ribbon" role="group" aria-labelledby="ribbon-title"><title id="ribbon-title">Ribbon roadmap with seven streams over 36 months</title></svg>
         </div>
       </article>
 
       <article class="card">
-        <h2>Total effort per month</h2>
-        <p class="card-sub">The effort of every active block, stacked by stream, in relative units. It shows when the work peaks.</p>
+        <h2>Effort per month</h2>
+        <ul class="legend" id="legend" aria-label="Streams"></ul>
         <div class="scroll" tabindex="0" role="region" aria-label="Effort chart, scrolls sideways on narrow screens">
-          <svg id="columns" role="img" aria-labelledby="columns-title"><title id="columns-title">Stacked columns of total effort per month, by stream</title></svg>
+          <svg id="columns" role="group" aria-labelledby="columns-title"><title id="columns-title">Stacked columns of total effort per month, by stream</title></svg>
         </div>
       </article>
     </section>
 
-    <section id="table-view" class="card" aria-label="Table view" hidden>
-      <h2>Blocks</h2>
-      <p class="card-sub">Edit start, end and effort. The charts and the checks update at once. Edits are not saved: copy the values you want into <code>data.js</code>.</p>
+    <section id="table-view" class="card" aria-label="Edit data" hidden>
+      <div class="card-head">
+        <div>
+          <h2>Edit data</h2>
+          <p class="card-sub">Change the start, end and effort of any block, or the month of a milestone. The chart and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
+        </div>
+        <button type="button" id="reset" class="plain">Reset to original values</button>
+      </div>
+      <h3 class="spaced">Blocks</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -58,7 +61,6 @@
               <th scope="col">End (month)</th>
               <th scope="col">Effort (1 to 5)</th>
               <th scope="col">Needs first</th>
-              <th scope="col">Basis</th>
               <th scope="col">What it covers</th>
             </tr>
           </thead>
@@ -66,7 +68,7 @@
         </table>
       </div>
 
-      <h2 class="spaced">Milestones</h2>
+      <h3 class="spaced">Milestones</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -86,21 +88,6 @@
         <summary>Edited values as JSON</summary>
         <textarea id="json" readonly rows="10" aria-label="Edited values as JSON"></textarea>
       </details>
-    </section>
-
-    <section class="card checks-card" aria-label="Logic checks">
-      <h2>Logic checks</h2>
-      <div id="checks" aria-live="polite"></div>
-    </section>
-
-    <section class="card notes">
-      <h2>How to read this</h2>
-      <ul>
-        <li>Month 0 is the decision to commercialise the tool. A stream starts when its first block starts, so streams begin at different times.</li>
-        <li>Streams follow the capability areas in the report, plus the staged path for AI. Blocks follow the report&rsquo;s six stages and three AI stages.</li>
-        <li>Milestones are conditions. Milestone 3 is a trigger set by committed demand, not a date.</li>
-        <li>Dependencies show a block that cannot start until another block has ended.</li>
-      </ul>
     </section>
   </main>
 

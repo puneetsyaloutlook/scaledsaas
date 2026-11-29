@@ -1,6 +1,6 @@
-# Ribbon roadmap: internal tool to white-label SaaS
+# Scaling SaaS: a capability roadmap
 
-A static page that shows seven streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. A second chart stacks the effort of all streams by month. The streams and blocks come from the staged path in the research report on moving an internal enterprise tool to a white-label SaaS offering.
+A static page that shows seven streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. A second chart stacks the effort of all streams by month. The page covers the work of moving an internal enterprise tool to a white-label SaaS product.
 
 The months and effort levels are draft assumptions. The research found no data on how long or how costly these steps are.
 
@@ -11,7 +11,7 @@ The months and effort levels are draft assumptions. The research found no data o
 | `index.html` | Page structure |
 | `styles.css` | Styles, including light and dark colour sets |
 | `data.js` | Streams, blocks, effort and milestones |
-| `app.js` | Chart drawing, tooltips, table view and logic checks |
+| `app.js` | Chart drawing, tooltips, detail layers, the Edit data view and logic checks |
 | `vercel.json` | Vercel settings (clean URLs and one security header) |
 
 There is no build step and no dependency.
@@ -26,14 +26,17 @@ Each block has:
 - `start` and `end`: months on the time axis
 - `effort`: 1 to 5
 - `after`: ids of blocks that must end before this one starts
-- `short`: the label drawn on the chart
-- `name`, `note` and `basis`: shown in the tooltip and table view
+- `name` and `note`: shown in the tooltip, the detail layers and the Edit data view
 
 Each milestone has a `month`, a list of blocks it `needs` (they must end by the milestone) and a list it `releases` (they must start at or after it).
 
-The page checks these rules when it loads and whenever a value changes. Failures appear in the logic checks panel and are highlighted in the table view.
+The page checks these rules when it loads and whenever a value changes. The result shows in the checks indicator at the top right. Select it to see any failures, which are also highlighted in the Edit data view.
 
-In the table view you can try new start, end and effort values and see the charts change. Those edits are not saved. Copy the values you want from the JSON box into `data.js`.
+## Using the chart
+
+The chart has no text on the blocks. Select a block, a milestone, a stream name or a month column to open its details in a modal layer. Rows inside a modal open another layer on top, and Back returns to the previous one. Escape closes the top layer.
+
+In the Edit data view you can try new start, end and effort values and see the charts change. Those edits are not saved. Copy the values you want from the JSON box into `data.js`. Reset to original values is in the same view. The colour theme (auto, light or dark) is the icon at the top right of the page.
 
 ## Run locally
 

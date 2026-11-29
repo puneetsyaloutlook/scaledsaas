@@ -9,12 +9,12 @@
   var MW = 34;          // width of one month
   var LEFT = 176;       // space for stream names and the effort axis
   var RIGHT = 28;
-  var HEAD_H = 76;      // years, milestones and month ticks
-  var LANE_H = 80;
-  var CENTRE = 56;      // ribbon centre line, measured from the top of a lane
+  var HEAD_H = 70;      // years, milestones and month ticks
+  var LANE_H = 64;
+  var CENTRE = 32;      // ribbon centre line, measured from the top of a lane
   var UNIT = 5.6;       // ribbon thickness per effort level (effort 5 = 28px)
   var COL_W = 24;       // width of one effort column
-  var PLOT_TOP = 60;
+  var PLOT_TOP = 16;
   var PLOT_H = 150;
 
   function $(s) { return document.querySelector(s); }
@@ -40,12 +40,18 @@
   function streamIndex(id) { for (var i = 0; i < state.streams.length; i++) { if (state.streams[i].id === id) { return i; } } return -1; }
   function streamName(id) { return state.streams[streamIndex(id)].name; }
   function names(ids) { return ids.map(function (i) { var b = blockById(i); return b ? b.name : i; }); }
+  function onActivate(node, fn) {
+    node.addEventListener('click', fn);
+    node.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); }
+    });
+  }
 
   // ---------- Logic checks ----------
   function validate() {
     var problems = [];
     var count = 0;
-    var i, b, j;
+    var i, b;
     for (i = 0; i < state.blocks.length; i++) {
       b = state.blocks[i];
       count++;
@@ -91,29 +97,9 @@
     });
     return { problems: problems, count: count };
   }
+  var lastCheck = { problems: [], count: 0 };
 
-  // ---------- Text fitting ----------
-  var measureCtx = document.createElement('canvas').getContext('2d');
-  function wrap(text, maxW) {
-    measureCtx.font = '11px ' + getComputedStyle(document.body).fontFamily;
-    var words = text.split(' ');
-    var lines = [];
-    var cur = '';
-    for (var i = 0; i < words.length; i++) {
-      var t = cur ? cur + ' ' + words[i] : words[i];
-      if (measureCtx.measureText(t).width <= maxW) { cur = t; }
-      else {
-        if (!cur) { return null; }
-        lines.push(cur);
-        cur = words[i];
-        if (measureCtx.measureText(cur).width > maxW) { return null; }
-      }
-    }
-    if (cur) { lines.push(cur); }
-    return lines.length <= 2 ? lines : null;
-  }
-
-  // ---------- Tooltip ----------
+  // ---------- Tooltip (short; details open in a modal) ----------
   var tip = $('#tip');
   function placeTip(x, y) {
     tip.hidden = false;
@@ -128,19 +114,22 @@
     tip.style.top = ny + 'px';
   }
   function hideTip() { tip.hidden = true; }
-
-  function fillBlockTip(b) {
+  function tipLines(title, line, hint) {
     tip.replaceChildren();
-    h('div', { 'class': 'tt' }, tip, b.name);
-    var l = h('div', null, tip);
-    h('span', { 'class': 'tv' }, l, 'Months ' + b.start + ' to ' + b.end);
-    h('span', { 'class': 'muted' }, l, ' (' + (b.end - b.start) + ' months), effort ' + b.effort + ' of 5');
-    h('div', { 'class': 'muted' }, tip, streamName(b.stream));
-    h('p', null, tip, b.note);
-    if (b.after && b.after.length) {
-      h('p', { 'class': 'muted' }, tip, 'Needs first: ' + names(b.after).join('; '));
-    }
-    h('p', { 'class': 'muted' }, tip, 'Basis: ' + b.basis);
+    h('div', { 'class': 'tt' }, tip, title);
+    h('div', { 'class': 'tv' }, tip, line);
+    h('div', { 'class': 'muted' }, tip, hint);
+  }
+  function wireTip(node, fill) {
+    node.addEventListener('pointerenter', function (e) { fill(); placeTip(e.clientX, e.clientY); });
+    node.addEventListener('pointermove', function (e) { placeTip(e.clientX, e.clientY); });
+    node.addEventListener('pointerleave', hideTip);
+    node.addEventListener('focus', function () {
+      fill();
+      var r = node.getBoundingClientRect();
+      placeTip(r.left + r.width / 2, r.bottom);
+    });
+    node.addEventListener('blur', hideTip);
   }
 
   // ---------- Highlight ----------
@@ -164,19 +153,6 @@
   }
 
   // ---------- Ribbon chart ----------
-  function drawMilestoneLines(svg, bottom, withLabels) {
-    state.milestones.forEach(function (m, i) {
-      var x = X(m.month);
-      el('line', { 'class': 'ms-line', x1: x, x2: x, y1: withLabels ? 30 : 34, y2: bottom }, svg);
-      if (withLabels) {
-        el('rect', { 'class': 'ms-diamond', x: x - 4, y: 30, width: 8, height: 8, transform: 'rotate(45 ' + x + ' 34)' }, svg);
-        el('text', { 'class': 't-ms', x: x + 10, y: 38 }, svg, m.label);
-      } else {
-        el('text', { 'class': 't-ms', x: x + 6, y: 28 }, svg, 'Milestone ' + (i + 1));
-      }
-    });
-  }
-
   function drawRibbon() {
     var svg = $('#ribbon');
     svg.replaceChildren();
@@ -187,7 +163,7 @@
     svg.setAttribute('height', H);
     svg.classList.toggle('nodeps', !$('#show-deps').checked);
 
-    var t = el('title', { id: 'ribbon-title' }, svg, 'Ribbon roadmap with ' + state.streams.length + ' streams over ' + state.months + ' months');
+    el('title', { id: 'ribbon-title' }, svg, 'Ribbon roadmap with ' + state.streams.length + ' streams over ' + state.months + ' months');
 
     var defs = el('defs', null, svg);
     var p1 = el('pattern', { id: 'hatch45', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
@@ -199,39 +175,47 @@
     var mk = el('marker', { id: 'arrow', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
     el('path', { d: 'M0,0 L8,4 L0,8 z', 'class': 'dep-arrow' }, mk);
 
-    // Time axis
+    // Time axis: years, then ticks every 6 months
     var m, y;
     for (y = 0; y < state.months / 12; y++) {
       el('text', { 'class': 't2', x: X(12 * y + 6), y: 14, 'text-anchor': 'middle' }, svg, 'Year ' + (y + 1));
     }
-    el('text', { 'class': 't2', x: 8, y: 64 }, svg, 'Months from decision');
-    for (m = 0; m <= state.months; m += 3) {
-      var yearEdge = m % 12 === 0;
-      el('line', { 'class': yearEdge ? 'axis-line' : 'grid-line', x1: X(m), x2: X(m), y1: HEAD_H - 6, y2: H - 8 }, svg);
+    for (m = 0; m <= state.months; m += 6) {
+      el('line', { 'class': m % 12 === 0 ? 'axis-line' : 'grid-line', x1: X(m), x2: X(m), y1: HEAD_H - 6, y2: H - 8 }, svg);
+      el('text', { 'class': 't2 knock', x: X(m), y: 62, 'text-anchor': 'middle' }, svg, String(m));
     }
-    for (m = 0; m <= state.months; m += 3) {
-      el('text', { 'class': 't2 knock', x: X(m), y: 64, 'text-anchor': 'middle' }, svg, String(m));
-    }
+    el('text', { 'class': 't2', x: 8, y: 62 }, svg, 'Month');
 
-    // Lane separators and stream names
-    var pos = {};
+    // Lanes: separator and a selectable stream name
     state.streams.forEach(function (s, i) {
       var y0 = HEAD_H + i * LANE_H;
-      el('line', { 'class': 'grid-line', x1: 0, x2: W, y1: y0, y2: y0 }, svg);
+      el('line', { 'class': 'grid-line', x1: 0, x2: width(), y1: y0, y2: y0 }, svg);
       var cy = y0 + CENTRE;
-      el('rect', { 'class': 'f' + (i + 1), x: 8, y: cy - 5, width: 10, height: 10, rx: 3 }, svg);
+      var g = el('g', { 'class': 'lane', tabindex: 0, role: 'button', 'aria-label': s.name + ', open stream details' }, svg);
+      el('rect', { 'class': 'hit', x: 0, y: y0 + 2, width: LEFT - 8, height: LANE_H - 4 }, g);
+      el('rect', { 'class': 'f' + (i + 1), x: 8, y: cy - 5, width: 10, height: 10, rx: 3 }, g);
       var lines = wrapLane(s.name, LEFT - 36);
-      var ty = lines.length === 1 ? cy + 4 : cy - 3;
-      var tx = el('text', { 'class': 't-lane', x: 26, y: ty }, svg);
-      lines.forEach(function (ln, k) {
-        el('tspan', { x: 26, dy: k === 0 ? 0 : 14 }, tx, ln);
-      });
+      var tx = el('text', { 'class': 't-lane', x: 26, y: lines.length === 1 ? cy + 4 : cy - 3 }, g);
+      lines.forEach(function (ln, k) { el('tspan', { x: 26, dy: k === 0 ? 0 : 14 }, tx, ln); });
+      onActivate(g, function () { openStream(s.id); });
     });
-    el('line', { 'class': 'grid-line', x1: 0, x2: W, y1: HEAD_H + state.streams.length * LANE_H, y2: HEAD_H + state.streams.length * LANE_H }, svg);
+    var yEnd = HEAD_H + state.streams.length * LANE_H;
+    el('line', { 'class': 'grid-line', x1: 0, x2: width(), y1: yEnd, y2: yEnd }, svg);
 
-    drawMilestoneLines(svg, H - 8, true);
+    // Milestones: a line and a short selectable flag
+    state.milestones.forEach(function (ms, i) {
+      var x = X(ms.month);
+      el('line', { 'class': 'ms-line', x1: x, x2: x, y1: 34, y2: H - 8 }, svg);
+      var g = el('g', { 'class': 'ms', tabindex: 0, role: 'button', 'aria-label': 'Milestone ' + (i + 1) + ', month ' + ms.month + ', open details' }, svg);
+      el('rect', { 'class': 'hit', x: x - 8, y: 24, width: 104, height: 22 }, g);
+      el('rect', { 'class': 'ms-diamond', x: x - 4, y: 30, width: 8, height: 8, transform: 'rotate(45 ' + x + ' 34)' }, g);
+      el('text', { 'class': 't-ms', x: x + 10, y: 38 }, g, 'Milestone ' + (i + 1));
+      onActivate(g, function () { openMilestone(i); });
+      wireTip(g, function () { tipLines('Milestone ' + (i + 1) + ': ' + ms.name, 'Month ' + ms.month, 'Select for details'); });
+    });
 
-    // Blocks
+    // Blocks (no text on the chart)
+    var pos = {};
     var blocksLayer = el('g', null, svg);
     state.blocks.forEach(function (b) {
       var si = streamIndex(b.stream);
@@ -242,30 +226,20 @@
       var th = b.effort * UNIT;
       pos[b.id] = { x0: X(b.start), x1: X(b.end), cy: cy };
 
-      var g = el('g', { 'class': 'block', 'data-id': b.id, tabindex: 0, role: 'img',
-        'aria-label': b.name + '. ' + streamName(b.stream) + '. Months ' + b.start + ' to ' + b.end + '. Effort ' + b.effort + ' of 5. ' + b.note }, blocksLayer);
+      var g = el('g', { 'class': 'block', 'data-id': b.id, tabindex: 0, role: 'button',
+        'aria-label': b.name + '. ' + streamName(b.stream) + '. Months ' + b.start + ' to ' + b.end + '. Effort ' + b.effort + ' of 5. Open details.' }, blocksLayer);
       el('rect', { 'class': 'vis f' + (si + 1), x: x, y: cy - th / 2, width: w, height: th, rx: Math.min(4, th / 2) }, g);
-      el('rect', { 'class': 'hit', x: x, y: y0 + 4, width: w, height: CENTRE + 14 - 4 }, g);
+      el('rect', { 'class': 'hit', x: x, y: y0 + 4, width: w, height: LANE_H - 8 }, g);
 
-      var lines = wrap(b.short, w - 4);
-      if (lines) {
-        var lbl = el('text', { 'class': 't lbl', x: x + 2, y: y0 + (lines.length === 1 ? 27 : 15) }, g);
-        lines.forEach(function (ln, k) { el('tspan', { x: x + 2, dy: k === 0 ? 0 : 12 }, lbl, ln); });
-      }
-
-      g.addEventListener('pointerenter', function (e) { fillBlockTip(b); placeTip(e.clientX, e.clientY); highlight(b.id); });
-      g.addEventListener('pointermove', function (e) { placeTip(e.clientX, e.clientY); });
-      g.addEventListener('pointerleave', function () { hideTip(); highlight(null); });
-      g.addEventListener('focus', function () {
-        fillBlockTip(b);
-        var r = g.getBoundingClientRect();
-        placeTip(r.left + r.width / 2, r.bottom);
-        highlight(b.id);
-      });
-      g.addEventListener('blur', function () { hideTip(); highlight(null); });
+      onActivate(g, function () { hideTip(); openBlock(b.id); });
+      g.addEventListener('pointerenter', function () { highlight(b.id); });
+      g.addEventListener('pointerleave', function () { highlight(null); });
+      g.addEventListener('focus', function () { highlight(b.id); });
+      g.addEventListener('blur', function () { highlight(null); });
+      wireTip(g, function () { tipLines(b.name, 'Months ' + b.start + ' to ' + b.end + ', effort ' + b.effort + ' of 5', 'Select for details'); });
     });
 
-    // Dependencies
+    // Dependencies (hidden unless switched on or a block is highlighted)
     var depLayer = el('g', null, svg);
     state.blocks.forEach(function (b) {
       (b.after || []).forEach(function (id) {
@@ -280,6 +254,7 @@
     });
   }
 
+  var measureCtx = document.createElement('canvas').getContext('2d');
   function wrapLane(text, maxW) {
     measureCtx.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
     var words = text.split(' ');
@@ -313,35 +288,33 @@
     svg.replaceChildren();
     var W = width();
     var rows = effortByMonth();
-    var maxTotal = Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([5]));
+    var maxTotal = Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([10]));
     var yMax = Math.ceil(maxTotal / 5) * 5;
     var unit = PLOT_H / yMax;
     var bottom = PLOT_TOP + PLOT_H;
-    var H = bottom + 40;
+    var H = bottom + 30;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
     el('title', { id: 'columns-title' }, svg, 'Stacked columns of total effort per month, by stream');
 
     var v, m;
-    for (v = 0; v <= yMax; v += 5) {
+    for (v = 0; v <= yMax; v += 10) {
       var gy = bottom - v * unit;
       el('line', { 'class': v === 0 ? 'axis-line' : 'grid-line', x1: LEFT, x2: W - RIGHT, y1: gy, y2: gy }, svg);
       el('text', { 'class': 't2', x: LEFT - 8, y: gy + 4, 'text-anchor': 'end' }, svg, String(v));
     }
-    el('text', { 'class': 't2', x: 8, y: PLOT_TOP - 8 }, svg, 'Relative effort units');
-    for (m = 0; m <= state.months; m += 3) {
+    for (m = 0; m <= state.months; m += 6) {
       el('text', { 'class': 't2', x: X(m), y: bottom + 18, 'text-anchor': 'middle' }, svg, String(m));
     }
-    el('text', { 'class': 't2', x: 8, y: bottom + 18 }, svg, 'Months from decision');
-
-    drawMilestoneLines(svg, bottom, false);
-
-    var peak = rows.reduce(function (a, r) { return r.total > a.total ? r : a; }, rows[0]);
+    el('text', { 'class': 't2', x: 8, y: bottom + 18 }, svg, 'Month');
+    state.milestones.forEach(function (ms) {
+      el('line', { 'class': 'ms-line', x1: X(ms.month), x2: X(ms.month), y1: PLOT_TOP, y2: bottom }, svg);
+    });
 
     rows.forEach(function (r) {
-      var g = el('g', { 'class': 'col', tabindex: 0, role: 'img',
-        'aria-label': 'Months ' + r.m + ' to ' + (r.m + 1) + ': total effort ' + r.total }, svg);
+      var g = el('g', { 'class': 'col', tabindex: 0, role: 'button',
+        'aria-label': 'Months ' + r.m + ' to ' + (r.m + 1) + ': total effort ' + r.total + '. Open breakdown.' }, svg);
       var cum = 0;
       var lastIdx = -1;
       r.per.forEach(function (e, i) { if (e > 0) { lastIdx = i; } });
@@ -360,45 +333,13 @@
         }
         cum += e;
       });
-      el('rect', { 'class': 'hit', x: X(r.m), y: PLOT_TOP - 20, width: MW, height: PLOT_H + 20 }, g);
-
-      function fill() {
-        tip.replaceChildren();
-        h('div', { 'class': 'tt' }, tip, 'Months ' + r.m + ' to ' + (r.m + 1));
-        state.streams.forEach(function (s, i) {
-          if (r.per[i] > 0) {
-            var row = h('div', { 'class': 'row' }, tip);
-            var lhs = h('span', { 'class': 'lhs' }, row);
-            h('span', { 'class': 'key k' + (i + 1) }, lhs);
-            h('span', null, lhs, s.name);
-            h('span', { 'class': 'tv' }, row, String(r.per[i]));
-          }
-        });
-        var tot = h('div', { 'class': 'row total' }, tip);
-        h('span', { 'class': 'muted' }, tot, 'All streams');
-        h('span', { 'class': 'tv' }, tot, String(r.total));
-      }
-      g.addEventListener('pointerenter', function (e) { fill(); placeTip(e.clientX, e.clientY); });
-      g.addEventListener('pointermove', function (e) { placeTip(e.clientX, e.clientY); });
-      g.addEventListener('pointerleave', hideTip);
-      g.addEventListener('focus', function () { fill(); var rc = g.getBoundingClientRect(); placeTip(rc.left + rc.width / 2, rc.top + 40); });
-      g.addEventListener('blur', hideTip);
+      el('rect', { 'class': 'hit', x: X(r.m), y: PLOT_TOP, width: MW, height: PLOT_H }, g);
+      onActivate(g, function () { hideTip(); openMonth(r.m); });
+      wireTip(g, function () { tipLines('Months ' + r.m + ' to ' + (r.m + 1), 'Total effort ' + r.total, 'Select for the breakdown'); });
     });
-
-    // Selective direct labels: one label for each run of months at the peak total
-    var runStart = -1;
-    for (m = 0; m <= rows.length; m++) {
-      var atPeak = m < rows.length && rows[m].total === peak.total;
-      if (atPeak && runStart < 0) { runStart = m; }
-      if (!atPeak && runStart >= 0) {
-        var cx = X(runStart) + ((m - runStart) * MW) / 2;
-        el('text', { 'class': 't-ms knock', x: cx, y: bottom - peak.total * unit - 6, 'text-anchor': 'middle' }, svg, 'Peak ' + peak.total);
-        runStart = -1;
-      }
-    }
   }
 
-  // ---------- Legend ----------
+  // ---------- Legend (effort chart only) ----------
   function drawLegend() {
     var ul = $('#legend');
     ul.replaceChildren();
@@ -407,6 +348,218 @@
       var sw = h('span', { 'class': 'sw' }, li);
       sw.style.background = 'var(--s' + (i + 1) + ')';
       h('span', null, li, s.name);
+    });
+  }
+
+  // ---------- Modal layers ----------
+  var stack = [];
+  var modalSeq = 0;
+
+  function closeAll() { stack.slice().reverse().forEach(function (d) { d.close(); }); }
+
+  function openModal(opts) {
+    hideTip();
+    var id = 'modal-title-' + (++modalSeq);
+    var dlg = h('dialog', { 'class': 'modal', 'aria-labelledby': id }, document.body);
+    var box = h('div', { 'class': 'mbox' }, dlg);
+    var head = h('div', { 'class': 'mhead' }, box);
+    var tw = h('div', null, head);
+    if (opts.kicker) {
+      var k = h('div', { 'class': 'kicker' }, tw);
+      if (opts.kickerIndex !== undefined) {
+        var sw = h('span', { 'class': 'sw' }, k);
+        sw.style.background = 'var(--s' + (opts.kickerIndex + 1) + ')';
+      }
+      h('span', null, k, opts.kicker);
+    }
+    h('h2', { id: id }, tw, opts.title);
+    var x = h('button', { type: 'button', 'class': 'mclose', 'aria-label': 'Close this layer' }, head, '×');
+    var body = h('div', { 'class': 'mbody' }, box);
+    opts.build(body);
+    var foot = h('div', { 'class': 'mfoot' }, box);
+    var layered = stack.length > 0;
+    if (layered) {
+      var back = h('button', { type: 'button', 'class': 'plain' }, foot, 'Back');
+      back.addEventListener('click', function () { dlg.close(); });
+    }
+    var done = h('button', { type: 'button', 'class': 'plain' }, foot, layered ? 'Close all' : 'Close');
+    done.addEventListener('click', closeAll);
+    x.addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+    dlg.addEventListener('close', function () {
+      var i = stack.indexOf(dlg);
+      if (i >= 0) { stack.splice(i, 1); }
+      dlg.remove();
+    });
+    stack.push(dlg);
+    dlg.showModal();
+    done.focus();
+  }
+
+  function section(body, title) {
+    var s = h('div', { 'class': 'sect' }, body);
+    h('h3', null, s, title);
+    return s;
+  }
+  function bullets(parent, items) {
+    var ul = h('ul', null, parent);
+    items.forEach(function (t) { h('li', null, ul, t); });
+  }
+  function pips(parent, n, si) {
+    var w = h('span', { 'class': 'pips', role: 'img', 'aria-label': 'Effort ' + n + ' of 5' }, parent);
+    for (var i = 1; i <= 5; i++) {
+      var p = h('span', { 'class': 'pip' }, w);
+      if (i <= n) { p.style.background = 'var(--s' + (si + 1) + ')'; }
+    }
+    return w;
+  }
+  function blockRow(parent, b) {
+    var si = streamIndex(b.stream);
+    var btn = h('button', { type: 'button', 'class': 'row' }, parent);
+    var sw = h('span', { 'class': 'sw' }, btn);
+    sw.style.background = 'var(--s' + (si + 1) + ')';
+    var txt = h('span', { 'class': 'rt' }, btn);
+    h('span', { 'class': 'rn' }, txt, b.name);
+    h('span', { 'class': 'rm' }, txt, 'Months ' + b.start + ' to ' + b.end);
+    pips(btn, b.effort, si);
+    btn.addEventListener('click', function () { openBlock(b.id); });
+  }
+  function textRow(parent, label, sub, fn) {
+    var btn = h('button', { type: 'button', 'class': 'row' }, parent);
+    var txt = h('span', { 'class': 'rt' }, btn);
+    h('span', { 'class': 'rn' }, txt, label);
+    if (sub) { h('span', { 'class': 'rm' }, txt, sub); }
+    btn.addEventListener('click', fn);
+  }
+
+  function openBlock(id) {
+    var b = blockById(id);
+    var si = streamIndex(b.stream);
+    openModal({
+      kicker: streamName(b.stream), kickerIndex: si, title: b.name,
+      build: function (body) {
+        var facts = h('div', { 'class': 'facts' }, body);
+        h('span', { 'class': 'tv' }, facts, 'Months ' + b.start + ' to ' + b.end);
+        h('span', { 'class': 'muted' }, facts, '(' + (b.end - b.start) + ' months)');
+        pips(facts, b.effort, si);
+        h('span', { 'class': 'muted' }, facts, 'Effort ' + b.effort + ' of 5');
+
+        h('p', { 'class': 'lead' }, section(body, 'What it covers'), b.note);
+
+        if (b.after && b.after.length) {
+          var n = section(body, 'Needs first');
+          b.after.forEach(function (x) { var d = blockById(x); if (d) { blockRow(n, d); } });
+        }
+        var dependents = state.blocks.filter(function (o) { return (o.after || []).indexOf(id) >= 0; });
+        if (dependents.length) {
+          var u = section(body, 'Needed by');
+          dependents.forEach(function (d) { blockRow(u, d); });
+        }
+        var ms = [];
+        state.milestones.forEach(function (m, i) {
+          if (m.needs.indexOf(id) >= 0) { ms.push({ i: i, text: 'Finished by milestone ' + (i + 1) + ' (month ' + m.month + ')' }); }
+          if (m.releases.indexOf(id) >= 0) { ms.push({ i: i, text: 'Starts at or after milestone ' + (i + 1) + ' (month ' + m.month + ')' }); }
+        });
+        if (ms.length) {
+          var ms2 = section(body, 'Milestones');
+          ms.forEach(function (x) { textRow(ms2, x.text, state.milestones[x.i].name, function () { openMilestone(x.i); }); });
+        }
+
+        var issues = lastCheck.problems.filter(function (p) { return p.ids.indexOf(id) >= 0; });
+        if (issues.length) {
+          var c = section(body, 'Logic check');
+          bullets(c, issues.map(function (p) { return p.text; }));
+        }
+      }
+    });
+  }
+
+  function openMilestone(i) {
+    var m = state.milestones[i];
+    openModal({
+      kicker: 'Milestone ' + (i + 1), title: m.name,
+      build: function (body) {
+        var facts = h('div', { 'class': 'facts' }, body);
+        h('span', { 'class': 'tv' }, facts, 'Month ' + m.month);
+        h('p', { 'class': 'lead' }, section(body, 'What it means'), m.note);
+        var n = section(body, 'Finished by then');
+        m.needs.forEach(function (id) { var b = blockById(id); if (b) { blockRow(n, b); } });
+        var r = section(body, 'Starts at or after');
+        m.releases.forEach(function (id) { var b = blockById(id); if (b) { blockRow(r, b); } });
+      }
+    });
+  }
+
+  function openStream(id) {
+    var si = streamIndex(id);
+    var list = state.blocks.filter(function (b) { return b.stream === id; })
+      .sort(function (a, c) { return a.start - c.start; });
+    var start = Math.min.apply(null, list.map(function (b) { return b.start; }));
+    var end = Math.max.apply(null, list.map(function (b) { return b.end; }));
+    openModal({
+      kicker: 'Stream', kickerIndex: si, title: state.streams[si].name,
+      build: function (body) {
+        var facts = h('div', { 'class': 'facts' }, body);
+        h('span', { 'class': 'tv' }, facts, 'Months ' + start + ' to ' + end);
+        h('span', { 'class': 'muted' }, facts, list.length + ' blocks');
+        var s = section(body, 'Blocks in order');
+        list.forEach(function (b) { blockRow(s, b); });
+      }
+    });
+  }
+
+  function openMonth(m) {
+    var row = effortByMonth()[m];
+    openModal({
+      kicker: 'Effort per month', title: 'Months ' + m + ' to ' + (m + 1),
+      build: function (body) {
+        var facts = h('div', { 'class': 'facts' }, body);
+        h('span', { 'class': 'tv' }, facts, 'Total effort ' + row.total);
+        state.streams.forEach(function (s, i) {
+          if (row.per[i] <= 0) { return; }
+          var sec = section(body, s.name + ': ' + row.per[i]);
+          state.blocks.filter(function (b) { return b.stream === s.id && b.start <= m && m < b.end; })
+            .forEach(function (b) { blockRow(sec, b); });
+        });
+      }
+    });
+  }
+
+  function openAbout() {
+    openModal({
+      kicker: 'About', title: 'How to read this roadmap',
+      build: function (body) {
+        h('p', { 'class': 'lead' }, section(body, 'What it shows'),
+          'The work needed to take a tool used inside one organisation and offer it to other organisations as a white-label SaaS product, laid out over 36 months in seven streams. Each stream is split into blocks of work.');
+        bullets(section(body, 'Reading the chart'), [
+          'Each row is a stream. A stream starts when its first block starts.',
+          'Thickness is relative effort, from 1 (thin) to 5 (thick).',
+          'Diamonds are milestones. Milestones 1 and 2 are conditions on progress. Milestone 3 is a trigger set by committed demand, so its month moves with the market.',
+          'The lower chart adds up the effort of every active block in each month.',
+          'A dependency means a block cannot start until another has ended. Hover or focus a block to see its links, or switch all of them on.'
+        ]);
+        bullets(section(body, 'What the numbers mean'), [
+          'Months count from the decision to commercialise the tool (month 0).',
+          'Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost in that block.',
+          'Both are planning assumptions, not measurements. Use Edit data to test other values.'
+        ]);
+      }
+    });
+  }
+
+  function openChecks() {
+    openModal({
+      kicker: 'Logic checks', title: lastCheck.problems.length ? 'Some checks fail' : 'All ' + lastCheck.count + ' checks pass',
+      build: function (body) {
+        h('p', { 'class': 'lead' }, body,
+          'Blocks in a stream do not overlap. A block starts after the blocks it needs. Milestones come after the work they need and before the work they release.');
+        if (lastCheck.problems.length) {
+          var s = section(body, lastCheck.problems.length + ' of ' + lastCheck.count + ' fail');
+          lastCheck.problems.forEach(function (p) {
+            textRow(s, p.text, 'Open the first block involved', function () { openBlock(p.ids[0]); });
+          });
+        }
+      }
     });
   }
 
@@ -426,7 +579,7 @@
     tb.replaceChildren();
     state.streams.forEach(function (s, i) {
       var hr = h('tr', { 'class': 'stream-row' }, tb);
-      var th = h('th', { colspan: 7, scope: 'colgroup' }, hr);
+      var th = h('th', { colspan: 6, scope: 'colgroup' }, hr);
       var sw = h('span', { 'class': 'sw' }, th);
       sw.style.background = 'var(--s' + (i + 1) + ')';
       sw.style.marginRight = '8px';
@@ -438,7 +591,6 @@
         h('td', null, tr).appendChild(numInput(b.end, 1, state.months, function (v) { b.end = v; refresh(); }));
         h('td', null, tr).appendChild(numInput(b.effort, 1, 5, function (v) { b.effort = Math.max(1, Math.min(5, v)); refresh(); }));
         h('td', null, tr, (b.after && b.after.length) ? names(b.after).join('; ') : 'None');
-        h('td', null, tr, b.basis);
         h('td', { 'class': 'note' }, tr, b.note);
       });
     });
@@ -455,31 +607,26 @@
     });
   }
 
-  // ---------- Checks and JSON ----------
+  // ---------- Checks pill and JSON ----------
   function renderChecks() {
-    var res = validate();
-    var box = $('#checks');
-    box.replaceChildren();
+    lastCheck = validate();
+    var res = lastCheck;
     var bad = {};
     res.problems.forEach(function (p) { p.ids.forEach(function (id) { bad[id] = true; }); });
     document.querySelectorAll('#blocks-body tr[data-id]').forEach(function (tr) {
       tr.classList.toggle('bad', !!bad[tr.getAttribute('data-id')]);
     });
+    var pill = $('#checks-pill');
+    pill.replaceChildren();
+    var icon = el('svg', { width: 14, height: 14, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, pill);
     if (!res.problems.length) {
-      var s = h('div', { 'class': 'status' }, box);
-      var icon = el('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, s);
       el('circle', { cx: 8, cy: 8, r: 8, fill: '#0aac23' }, icon);
       el('path', { d: 'M4.5 8.3 L7 10.8 L11.5 5.8', fill: 'none', stroke: '#0b0b0b', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, icon);
-      h('span', null, s, 'All ' + res.count + ' checks pass');
-      h('p', { 'class': 'card-sub' }, box, 'Blocks in a stream do not overlap, dependent blocks start after the blocks they need, and milestones come after the work they need and before the work they release.');
+      h('span', null, pill, 'All ' + res.count + ' checks pass');
     } else {
-      var st = h('div', { 'class': 'status' }, box);
-      var ic = el('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, st);
-      el('path', { d: 'M8 1 L15.5 14.5 H0.5 Z', fill: '#dc3c3d' }, ic);
-      el('path', { d: 'M8 6 V10 M8 12 V12.2', stroke: '#ffffff', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, ic);
-      h('span', null, st, res.problems.length + (res.problems.length === 1 ? ' check fails' : ' checks fail') + ' out of ' + res.count);
-      var ul = h('ul', null, box);
-      res.problems.forEach(function (p) { h('li', null, ul, p.text); });
+      el('path', { d: 'M8 1 L15.5 14.5 H0.5 Z', fill: '#dc3c3d' }, icon);
+      el('path', { d: 'M8 6 V10 M8 12 V12.2', stroke: '#ffffff', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, icon);
+      h('span', null, pill, res.problems.length + (res.problems.length === 1 ? ' check fails' : ' checks fail'));
     }
     var out = {
       blocks: state.blocks.map(function (b) { return { id: b.id, start: b.start, end: b.end, effort: b.effort }; }),
@@ -497,8 +644,10 @@
   // ---------- Controls ----------
   function setView(view) {
     var chart = view === 'chart';
+    closeAll();
     $('#chart-view').hidden = !chart;
     $('#table-view').hidden = chart;
+    $('#deps-label').hidden = !chart;
     $('#view-chart').setAttribute('aria-pressed', String(chart));
     $('#view-table').setAttribute('aria-pressed', String(!chart));
     hideTip();
@@ -507,20 +656,41 @@
   $('#view-table').addEventListener('click', function () { setView('table'); });
   $('#show-deps').addEventListener('change', function () { $('#ribbon').classList.toggle('nodeps', !this.checked); });
   $('#reset').addEventListener('click', function () {
+    closeAll();
     state = JSON.parse(JSON.stringify(ORIGINAL));
     buildTables();
     refresh();
   });
+  $('#open-about').addEventListener('click', openAbout);
+  $('#checks-pill').addEventListener('click', openChecks);
 
   var themes = ['auto', 'light', 'dark'];
   var themeIdx = 0;
+  function drawThemeIcon() {
+    var btn = $('#theme');
+    var t = themes[themeIdx];
+    btn.replaceChildren();
+    btn.setAttribute('aria-label', 'Colour theme: ' + t + '. Select to change.');
+    btn.title = 'Colour theme: ' + t;
+    var s = el('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, btn);
+    if (t === 'light') {
+      el('circle', { cx: 12, cy: 12, r: 4 }, s);
+      el('path', { d: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }, s);
+    } else if (t === 'dark') {
+      el('path', { d: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z' }, s);
+    } else {
+      el('circle', { cx: 12, cy: 12, r: 9 }, s);
+      el('path', { d: 'M12 3a9 9 0 0 1 0 18z', fill: 'currentColor' }, s);
+    }
+  }
   $('#theme').addEventListener('click', function () {
     themeIdx = (themeIdx + 1) % themes.length;
     var t = themes[themeIdx];
     if (t === 'auto') { document.documentElement.removeAttribute('data-theme'); }
     else { document.documentElement.setAttribute('data-theme', t); }
-    this.textContent = 'Theme: ' + t;
+    drawThemeIcon();
   });
+  drawThemeIcon();
 
   drawLegend();
   buildTables();
