@@ -231,3 +231,6 @@ button.row:hover { background: var(--grid); }
 }
 
 .check[hidden] { display: none; }
+
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; flex: none; }
+button.pill { margin-left: 0; }

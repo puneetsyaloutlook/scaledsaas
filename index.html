@@ -24,7 +24,6 @@
         <button type="button" id="view-table" aria-pressed="false">Edit data</button>
       </div>
       <label class="check" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
-      <button type="button" id="checks-pill" class="pill" aria-label="Logic checks"></button>
     </div>
 
     <section id="chart-view" aria-label="Chart view">
@@ -49,7 +48,10 @@
           <h2>Edit data</h2>
           <p class="card-sub">Change the start, end and effort of any block, or the month of a milestone. The chart and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
         </div>
-        <button type="button" id="reset" class="plain">Reset to original values</button>
+        <div class="card-actions">
+          <button type="button" id="checks-pill" class="pill" aria-label="Logic checks"></button>
+          <button type="button" id="reset" class="plain">Reset to original values</button>
+        </div>
       </div>
       <h3 class="spaced">Blocks</h3>
       <div class="table-wrap">
