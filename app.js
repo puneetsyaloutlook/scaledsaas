@@ -125,11 +125,16 @@
       });
       var lastInStream = {};
       list.forEach(function (b) {
-        var s = baseStart(b);
-        shownList(b.after || []).forEach(function (d) { if (d.ve > s) { s = d.ve; } });
+        // At a smaller scale, work in a stream follows straight on from the work before it,
+        // so the people on that stream are not left without work. Only the work a
+        // capability needs can delay it. The first capability in a stream keeps its start.
         var prev = lastInStream[b.stream];
+        var follow = f < 1 && !!prev;
+        var o = setAt(b);
+        var s = follow ? (o ? Math.max(o.start, prev.ve) : prev.ve) : baseStart(b);
+        shownList(b.after || []).forEach(function (d) { if (d.ve > s) { s = d.ve; } });
         if (prev && prev.ve > s) { s = prev.ve; }
-        state.milestones.forEach(function (m) { if (m.releases.indexOf(b.id) >= 0 && m.vm > s) { s = m.vm; } });
+        if (!follow) { state.milestones.forEach(function (m) { if (m.releases.indexOf(b.id) >= 0 && m.vm > s) { s = m.vm; } }); }
         if (s !== b.vs) { b.vs = s; b.ve = s + b.dur; moved = true; }
         lastInStream[b.stream] = b;
       });
@@ -1027,7 +1032,7 @@
         bullets(section(body, 'Inputs'), [
           'Client scale: how many clients the organisation aims to serve. Capabilities not needed at that scale are left out of the roadmap.',
           'Capabilities: change the start, end, effort and main lens, or untick one to take it off the roadmap. The info icon opens its description.',
-          'Months are for the selected scale. At 100 or more clients they are the full plan. At a smaller scale the roadmap starts from a shortened copy of the full plan: work that depends on the number of clients takes less time and starts sooner, while fixed-length work such as audits, certifications, the core platform and the pilot keeps its length.',
+          'Months are for the selected scale. At 100 or more clients they are the full plan. At a smaller scale the roadmap starts from a shortened copy of the full plan: work that depends on the number of clients takes less time and starts sooner, while fixed-length work such as audits, certifications, the core platform and the pilot keeps its length. Work in each stream follows straight on from the work before it, so no stream is left without work while it waits for a milestone.',
           'At a smaller scale you can change any month, including into the months after the shortened plan ends. Your change applies only to that scale and does not change the full plan. Use the shortened full plan removes it.',
           'Milestones: change the month of each milestone.'
         ]);

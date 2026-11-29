@@ -13,8 +13,8 @@
   Months are for the full plan (100 or more clients). At a smaller scale the roadmap
   shortens the plan: each scale has a `pace` that multiplies start months and the
   length of blocks, except blocks marked `fixed: true`, whose length does not depend on
-  the number of clients (for example audits and the pilot). Blocks still start after
-  the blocks and milestones they need. A block marked `untilEnd: true` runs to the
+  the number of clients (for example audits and the pilot). In each stream a block then
+  follows straight on from the block before it, unless a block it needs ends later. A block marked `untilEnd: true` runs to the
   end of the plan.
 
   Each block has a `lens`: the main risk it reduces, using the four lenses below
