@@ -19,11 +19,68 @@ An organisation that moves an internal tool to a software as a service (SaaS) pr
 - **Resale is an option that adds a layer.** Some providers also let partners resell the product to other organisations. That adds a partner level to the tenant model, a partner programme, wholesale pricing and a longer contract chain. It is a subset of the work in this report, not the default.
 - **AI reuses the same foundations.** AI capability should arrive in three stages (assistive, step automation, agentic) that use the same tenant context, permissions, audit, metering and workflow utilities. In the EU, an organisation that puts its own brand on a high-risk AI system becomes its provider by default, so AI makes the client contract more important.
 
-Most of the sequencing in this report is inference from design guidance and cases, because no study was found of internal tools converted to SaaS specifically.
+The next section explains the models of scaling that this report draws on and what each contributes. The section "How the roadmap is built" explains how those findings became the streams, capabilities, timings and milestones on the roadmap.
 
 **How the evidence is labelled.** Statements followed by a citation come from the source named. Statements introduced as inference, or marked "(inference)", are this report's reasoning from those sources. Employee reviews are anonymous and self-reported, so they are attributed as reviews and not treated as established fact. Vendor documentation is used only to show how a named platform works, never as evidence of market practice. Analyst and practitioner views (Gartner, Forrester, NN/g, HDI and TSIA blogs) are attributed as views. Company claims about their own results are labelled as company claims.
 
 **Terms used in this report.** A *client organisation* buys the product and runs it for its own users. Its *users* are its staff and, where it offers the product to them, its own customers; a financial advice firm, for example, may brand both the adviser-facing and the investor-facing parts. *White-label* means the client's brand replaces the provider's in what its users see. An *implementation partner* sets up or extends the product for a client and does not resell it. A *resale partner* buys the product and sells it on to other organisations under its own brand; that model is covered in its own section.
+
+## The report draws on six models of scaling technology to outside buyers
+
+No study was found that follows an internal software tool through conversion to SaaS. The report therefore draws on six related models. Each one shows part of the problem, and none shows all of it. This section explains each model, the evidence behind it, what it contributes to the roadmap, and its limits.
+
+| Model | What it describes | Main evidence | What it contributes |
+|---|---|---|---|
+| 1. Internal tool sold to outside clients | A system built for one organisation's own use, later sold to other organisations | Case histories of Sabre, BlackRock Aladdin, Amazon Web Services, Shopify, Slack, Walmart, Ocado and GE Predix | The order of commercialisation and five failure modes |
+| 2. Internal technology unit selling externally | An internal IT or services unit that offers its services to outside clients | A study of IT shared service centres (Schulz and colleagues, 2010), research on separate units, and analyst views | The operating model, the market-facing roles and the structure options |
+| 3. Multi-tenant SaaS architecture | One product and one codebase serving many organisations, each kept separate | Platform design guidance and documentation from Microsoft Azure, AWS, Google, Twilio and others | The tenant model, the shared utilities and the order of platform work |
+| 4. Product-led growth moving to enterprise sales | A product adopted by its users that later builds a sales team to sell to enterprises | Octopus Deploy, Docker, InVision and Atlassian, from filings, interviews, press and employee reviews | The demand evidence check and the viability governance stream |
+| 5. Established enterprise SaaS operations | How large SaaS companies sell, implement and support their products | Public filings of HubSpot, Workday, Salesforce and ServiceNow, Deloitte research, and research on services in software firms | The commercial and services streams, and the advice to keep the provider's services team small |
+| 6. Resale and white-label resale | A partner that buys the product and sells it on to other organisations under its own brand | Microsoft, 8x8, N-able and Bill.com programme documents and filings, and channel research | The resale section only. It is not part of the default roadmap |
+
+### 1. Internal tool sold to outside clients
+
+This is the closest model to the subject of the report. The cases show a consistent order: several years of internal use, then a first outside client close to the parent, then wider sale. Sabre ran inside American Airlines for 16 years before travel agencies used it, and Aladdin served BlackRock for six years before its first major outside client. The cases also give five failure modes: building for the parent, a management model unsuited to software, overpromising with the wrong infrastructure choices, conflict when the parent's competitors become clients, and dependence on one large first client.
+
+Limits: much of the evidence is secondary (trade press, histories and, for some cases, Wikipedia). The successful cases are better documented than the failures. None of the cases describes clients branding the product as their own.
+
+### 2. Internal technology unit selling externally
+
+Schulz and colleagues studied IT shared service centres that tried to sell their services to outside clients. Most attempts failed, and the causes were organisational: the units had technical staff with no sales focus, no professional sales or marketing staff and no money to hire them. The study also points to the conflict between recovering costs from the parent and making a profit from outside clients. Research on separate units for new ventures, including O'Reilly and Tushman's study of breakthrough innovation and Garvin and Levesque's work on corporate entrepreneurship, sets out the structure options and the case for continuation criteria agreed in advance.
+
+Limits: the shared service study covers services rather than software, and it dates from 2010. The research on separate units is general, not specific to software.
+
+### 3. Multi-tenant SaaS architecture
+
+Platform guidance from cloud providers describes how one product can serve many organisations: tenancy models, isolation choices, identity per tenant, metering and staged releases. Vendor documentation shows how named platforms implement these, such as Twilio's account hierarchy and Microsoft's granular delegated admin privileges. This model sets the order of the platform work, because identity, audit, billing and support all depend on the tenant model.
+
+Limits: the guidance explains how to build, not what happens to organisations that build it. Vendor documentation shows how one platform works and is not used here as evidence of common practice.
+
+### 4. Product-led growth moving to enterprise sales
+
+These cases show a different starting point with the same intent: a product that users adopted, followed by investment in selling to enterprises. Atlassian, and Docker after 2019, sold to enterprises once product use had created demand. Docker before 2019 and, on employee accounts, Octopus Deploy reversed an enterprise sales push that had been asked to create demand. InVision closed after its product fell behind, despite a large enterprise business. The cases are the basis for checking demand before sales spending grows, and for reviewing viability signals regularly.
+
+Limits: there are four cases. The Octopus account rests on anonymous employee reviews and the reports of people who worked there, with no company statement.
+
+### 5. Established enterprise SaaS operations
+
+Public filings show how mature SaaS companies sell, implement and support their products. Professional services make up a small share of revenue and run at around break-even or a loss, while subscriptions carry high margins. Workday expects implementation partners to take over more of the work. HubSpot earns a large share of revenue through referral and implementation partners. Deloitte reports that services spending relative to software spending is much lower for SaaS than for on-premises software. This model sets the shape of the commercial and services streams.
+
+Limits: the companies are large and mature. A provider converting an internal tool starts far smaller, so their ratios show direction, not targets.
+
+### 6. Resale and white-label resale
+
+Some providers let partners sell the product to other organisations under the partner's brand. Channel programme documents and filings show how this works: a partner level in the tenant model, partner tiers, wholesale pricing, support through the partner and a longer contract chain. The research covered this model in depth, and the findings are kept in their own section, because resale adds a layer to the work rather than replacing it.
+
+Limits: no reliable public data was found on wholesale discounts or partner margins.
+
+### A practice framework, not a model
+
+The roadmap also uses a framework from practice: three maturity levels for the whole offering, a list of enterprise readiness factors, and a nested set of target audiences. These come from practitioner experience rather than from published research, and the report presents them as a framework, not as findings.
+
+### Where the models agree and where they differ
+
+The models agree on three points. A separate unit with market-facing roles does better than one that keeps serving the parent. The first outside client should be close to the parent and small enough to learn from. Investment in selling should follow evidence of demand. They differ on who does the selling and the services work: the provider directly (models 1, 4 and 5), implementation partners (model 5) or resellers (model 6). The roadmap takes direct sale as the default, adds implementation partners once demand is committed, and treats resale as an option.
 
 ## The tenant model is the prerequisite for every other capability
 
@@ -394,16 +451,74 @@ The levels are separate from the four lenses (desirability, viability, feasibili
 
 The same strategy orders the work. Inference: capabilities that the target segment treats as table stakes come first, because they keep current clients and win the showcase client. Differentiating capabilities come later, and the balance shifts from keeping clients to winning new ones as the segment grows.
 
-## A staged path sets what to build before the first sale and what waits for demand
+## How the roadmap is built
 
-The stages below combine the dependency logic of the platform sections with the case sequences and the trust requirements. The ordering is inference. Each stage lists the capability areas in the same order as this report, so the areas can be compared across stages.
+The roadmap turns the findings of this report into a plan with ten streams, 47 capabilities and three milestones over 36 months. This section explains each step, and which parts rest on evidence and which on judgement.
 
-1. **Decide and structure (before build work).** Test whether the capability differentiates the parent. Choose a structure with its own processes and a senior sponsor, one business model and protected funding with continuation criteria. Confirm IP ownership through assignments and an open-source audit. Hire or assign product management, sales and customer success leads. Agree viability signals, thresholds and decision rights, and start a quarterly viability review.
-2. **Prepare for the first external client.** Platform: build the three-level tenant model with divisions and separate staff and customer user groups, tenant-aware identity with per-tenant federation, scoped permissions with consented delegated access, explicit entitlements, tenant-identified audit, tenant filtering in search, metadata-driven configuration for core workflows, custom domains and token-based theming, and scripted tenant lifecycle operations. Experience: guided administration and a first client admin console. Trust: client terms and terms the client can give its own customers, a data processing agreement with a sub-processor list, a CAIQ, a penetration test, an incident and breach process with contractual timings, tested backup and recovery, and trademark clearance. Commercial: client profiles, packaging and a price list. Services: a support split between client administrators and the provider, and a provider implementation consultant. Operations: service level objectives, on-call cover and billing. Scale: limits per tenant and a performance baseline at the pilot client's expected volumes. This stage ends when the offering is workable.
-3. **Run a pilot with one showcase client close to the parent.** Choose it from the target segment against written criteria. Prove multi-tenant operation, support and client branding with part of the client's staff or customers. Avoid custom features or exclusive terms for this client. Measure time from signing to first value.
-4. **Sign the first several clients.** Platform: provisioning API, usage metering for billing and cost per tenant, division reporting, deployment rings and per-tenant release visibility. Experience: tenant templates, brandable help and release notes, an accessibility conformance report. Trust: SOC 2 Type 1 moving to Type 2, or ISO 27001, and a CSA STAR listing. Commercial: a sales playbook and a standard implementation method. Services: administrator certification tied to escalation rights, customer success with health data. Operations: FinOps allocation and client concentration tracking. Scale: reliability targets and tested disaster recovery. Migration: move the parent onto the multi-tenant product, then add self-service import. This stage ends when the offering is marketable.
-5. **Scale across clients, after a demand evidence check.** Confirm that client demand comes from product use and that no deal depends on unshipped capability. Then add implementation partners and marketplace listings, self-service support for smaller clients, localisation for new markets, extension points for client-built behaviour, and research agreements with clients. If the provider chooses resale, the partner layer is added at this stage or later.
-6. **Add capabilities only when demand is committed.** Government and sector certifications (FedRAMP, Cyber Essentials Plus, health and financial services agreements), dedicated hosting tiers, data residency regions, branded mobile apps and escrow.
+### The order comes from dependencies, case sequences and lead times
+
+Three kinds of finding set the order. Platform dependencies come first: identity, audit, metering, branding and support all depend on the tenant model, so the tenant model starts the platform work. The case sequences set the commercial order: internal proof, then one close client, then wider sale only once demand exists. Lead times set the trust work: a SOC 2 Type 2 report needs an observation period of three to twelve months, so the audit work starts at milestone 1, when the pilot client goes live.
+
+Combining these gives six stages. Each stage ends at a point that can be checked.
+
+| Stage | What it covers | Where it ends on the roadmap |
+|---|---|---|
+| 1. Decide and structure | The differentiation test, the structure and funding decision, IP ownership, market-facing leads, and viability signals with thresholds and decision rights | Month 4, before most build work starts |
+| 2. Prepare for the first outside client | The tenant model, identity and audit, configuration and domains, guided administration, client terms, security evidence, profiles and pricing, support split, tenant limits | Milestone 1 (month 12): pilot client live. The offering is workable |
+| 3. Run a pilot with one showcase client | The pilot itself, with the provider delivering and supporting it | Milestone 2 (month 18) |
+| 4. Sign the first several clients | Provisioning and metering, templates and brandable help, SOC 2 or ISO 27001, reliability and recovery, moving the parent onto the product, the sales playbook | Milestone 2 (month 18): next clients can sign. The offering is marketable |
+| 5. Scale after a demand evidence check | The demand check, then implementation partners, marketplaces, self-service support, localisation and extension points | Milestone 3 (month 26): demand committed |
+| 6. Add capabilities only when demand is committed | Government and sector certifications, dedicated hosting and data residency regions | After milestone 3. The offering is delightful by month 36 |
+
+Two items in stage 6, branded mobile apps and software escrow, are not on the roadmap. They depend on specific client demand and have no evidence in this report to place them.
+
+### Streams group the work by the function that owns it
+
+The stages say when work happens. The streams say who does it. Each stream matches a function that would own the work in a provider organisation, so each team can see its sequence in one row.
+
+| Stream | What it covers | Report sections it draws on |
+|---|---|---|
+| Product platform | The tenant model, identity, configuration, metering, releases, extension and hosting | Tenant model; shared utilities; configuration and releases |
+| Experience design | Research, branding, administration, templates and accessibility | Personas and branding |
+| Trust, legal and compliance | IP, contracts, security evidence and certifications | Trust evidence and contracts |
+| Commercial and go-to-market | Profiles and pricing, the pilot, the sales method, the demand check and partners | Client and route to market; enterprise sales cases |
+| Services and delivery | Implementation, support, certification and customer success | Services |
+| Operating model and organisation | Structure, roles, operations and finance | Operating model |
+| Scale and reliability | Limits, recovery, large tenants and guardrails | Practice framework (readiness factors) |
+| Migration and onboarding | Moving the parent onto the product, and self-service import | Practice framework (readiness factors) |
+| Viability governance | Signals, thresholds, decision rights and the quarterly review | Viability signals; enterprise sales cases |
+| AI capability | A foundations check and three stages of AI features | AI capabilities |
+
+The first six streams follow the capability areas in the research. Scale and reliability and Migration and onboarding were added from the readiness factors, because those factors had no home in the other streams. Viability governance was added from the enterprise sales cases.
+
+### Capabilities, months and effort are planning judgements
+
+Each capability is a unit of work that a team can own and finish, taken from the stage lists and the report sections above. Its start and end months were set by placing it after the work it needs and before the milestone that needs it, within the stage it belongs to. The months assume a mid-sized provider that has made the decision to commercialise at month 0. They are not estimates from data.
+
+Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost. The values are this report's judgement of size and difficulty, guided by the difficulty ratings in the utilities table, and they are not measured. The effort chart adds up the effort of every capability in each month. On the current values, effort peaks between months 12 and 23, when the pilot, the first audits, platform scaling and the sales method run at the same time.
+
+Both the months and the effort can be changed in Edit data, and they should be changed to fit the provider's own situation.
+
+### Dependencies and milestones link the capabilities
+
+Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit data shows a scheduling conflict when an edit breaks one of these links.
+
+### Maturity, lenses and governance sit across the streams
+
+Three elements apply to the roadmap as a whole rather than to one stream. The maturity levels mark when the whole offering is workable, marketable and delightful, and the first two are tied to milestones. The lenses tag each capability with the main kind of risk it reduces: desirability, viability, feasibility or responsibility. The lens tags show, for example, that first-year work mostly reduces viability and feasibility risk, and that desirability is tested mainly through research and the pilot. The viability governance stream runs for the whole timeline. Its quarterly review can slow, change or stop any stream.
+
+### What rests on evidence and what rests on judgement
+
+| Element | Basis |
+|---|---|
+| The capabilities included | Evidence: the report sections and their sources, plus the practice framework for scale, reliability and migration |
+| The order of platform work | Evidence: platform dependencies in design guidance |
+| The order of commercial work | Evidence: case sequences, with the stage boundaries as inference |
+| Trust lead times | Evidence: audit design for SOC 2 and certification guidance |
+| Months and durations | Judgement |
+| Effort values | Judgement |
+| Lens tags | Judgement, open to change in Edit data |
+| Maturity levels and audiences | Practice framework |
 
 ## AI capabilities should reuse the same utilities in three stages
 
