@@ -114,3 +114,36 @@ button.row:active { background: var(--surface-quiet); box-shadow: none; }
   .vis, .pip.on { fill: Highlight; background: Highlight; forced-color-adjust: none; }
   .grid-line, .ms-line { stroke: GrayText; }
 }
+
+/* Report tab */
+.report-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
+.report-toc { position: sticky; top: var(--space-md); font-size: var(--text-sm); }
+.report-toc h2 { margin: 0 0 var(--space-sm); }
+.report-toc ol { margin: 0; padding-inline-start: var(--space-md); }
+.report-toc li { margin-bottom: var(--space-sm); color: var(--text-secondary); }
+.report-toc a { color: var(--text-secondary); text-decoration: none; }
+.report-toc a:hover { color: var(--text-primary); text-decoration: underline; }
+.report-body { min-width: 0; }
+.report-body > :first-child { margin-top: 0; }
+.report-body h2, .report-body h3, .report-body h4 { scroll-margin-top: var(--space-md); }
+.report-body h3 { margin: var(--space-2xl) 0 var(--space-sm); }
+.report-body h4 { margin: var(--space-lg) 0 var(--space-sm); }
+.report-body p, .report-body li { max-width: var(--layout-measure); line-height: 1.6; }
+.report-body p { margin: 0 0 var(--space-md); }
+.report-body ul, .report-body ol { margin: 0 0 var(--space-md); padding-inline-start: var(--space-lg); }
+.report-body li { margin-bottom: var(--space-sm); }
+.report-body .pd-table-wrap { margin: var(--space-md) 0 var(--space-lg); }
+.report-body .pd-table td, .report-body .pd-table th { vertical-align: top; min-width: 140px; }
+.report-body a { color: var(--text-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.report-body a:hover { text-decoration-thickness: 2px; }
+.report-body li::marker { color: var(--text-secondary); }
+.report-body strong { font-weight: 600; }
+.report-body h2 { margin: 0 0 var(--space-md); }
+@media (max-width: 900px) {
+  .report-layout { grid-template-columns: 1fr; }
+  .report-toc { position: static; }
+}
+@media print {
+  .report-toc { display: none; }
+  .report-layout { display: block; }
+}

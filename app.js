@@ -742,29 +742,31 @@
   }
 
   // ---------- Controls ----------
-  var tabButtons = [$('#view-chart'), $('#view-table')];
+  var VIEWS = ['chart', 'table', 'report'];
+  var tabButtons = [$('#view-chart'), $('#view-table'), $('#view-report')];
+  var panels = [$('#chart-view'), $('#table-view'), $('#report-view')];
   function setView(view, focus) {
-    var chart = view === 'chart';
+    var k = Math.max(0, VIEWS.indexOf(view));
     closeAll();
-    $('#chart-view').hidden = !chart;
-    $('#table-view').hidden = chart;
+    panels.forEach(function (p, i) { p.hidden = i !== k; });
     tabButtons.forEach(function (b, i) {
-      var on = (i === 0) === chart;
+      var on = i === k;
       b.setAttribute('aria-selected', String(on));
       b.tabIndex = on ? 0 : -1;
       if (on && focus) { b.focus(); }
     });
     hideTip();
-    if (chart) { refresh(); }
+    if (VIEWS[k] === 'chart') { refresh(); }
   }
   tabButtons.forEach(function (b, i) {
-    b.addEventListener('click', function () { setView(i === 0 ? 'chart' : 'table'); });
+    b.addEventListener('click', function () { setView(VIEWS[i]); });
     b.addEventListener('keydown', function (e) {
-      var next = -1;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { next = 1 - i; }
+      var n = tabButtons.length, next = -1;
+      if (e.key === 'ArrowRight') { next = (i + 1) % n; }
+      else if (e.key === 'ArrowLeft') { next = (i + n - 1) % n; }
       else if (e.key === 'Home') { next = 0; }
-      else if (e.key === 'End') { next = 1; }
-      if (next >= 0) { e.preventDefault(); setView(next === 0 ? 'chart' : 'table', true); }
+      else if (e.key === 'End') { next = n - 1; }
+      if (next >= 0) { e.preventDefault(); setView(VIEWS[next], true); }
     });
   });
   $('#show-deps').addEventListener('change', function () { $('#ribbon').classList.toggle('nodeps', !this.checked); });
