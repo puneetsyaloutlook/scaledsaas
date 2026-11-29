@@ -469,8 +469,10 @@
       var i = stack.indexOf(dlg);
       if (i >= 0) { stack.splice(i, 1); }
       dlg.remove();
+      if (!stack.length) { document.documentElement.classList.remove('modal-open'); }
     });
     stack.push(dlg);
+    document.documentElement.classList.add('modal-open');
     dlg.showModal();
     done.focus();
   }
