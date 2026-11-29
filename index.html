@@ -77,7 +77,14 @@
       <div class="card-head">
         <div>
           <h2 class="pd-h2">Edit inputs</h2>
-          <p class="card-sub">Choose the client scale, then change the start, end, effort and main lens of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart and its timeline update at once. If a change creates a scheduling conflict, such as work starting before the work it needs has finished, it is listed here and on the rows involved. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
+          <p class="card-sub">Change any input below and the roadmap updates straight away.</p>
+          <ul class="card-list">
+            <li><strong>Client scale:</strong> how many clients the organisation aims to serve. Capabilities not needed at that scale are left out.</li>
+            <li><strong>Capabilities:</strong> change the start, end, effort and main lens, or untick one to take it off the roadmap.</li>
+            <li><strong>Milestones:</strong> change the month of each milestone.</li>
+            <li><strong>Conflicts:</strong> if a change makes work start before the work it needs has finished, the conflict is listed above the table and on the rows involved.</li>
+            <li><strong>Keeping changes:</strong> changes last until you reload the page. To keep them, copy the JSON at the end of this page into <code>data.js</code>.</li>
+          </ul>
         </div>
         <div class="card-actions">
           <button type="button" id="reset" class="pd-btn pd-btn--secondary">Reset to original values</button>
@@ -85,7 +92,7 @@
       </div>
 
       <div class="scale-bar" id="scale-bar">
-        <span class="lens-label" id="scale-label">Client scale</span>
+        <h3 class="pd-h3" id="scale-label">Client scale</h3>
         <div class="pd-seg" role="group" aria-labelledby="scale-label" id="scale-seg"></div>
         <p class="scale-def" id="scale-def" aria-live="polite"></p>
       </div>
@@ -99,7 +106,7 @@
         </div>
       </div>
       <div class="table-tools">
-        <h3 class="pd-h3">Blocks</h3>
+        <h3 class="pd-h3">Capabilities</h3>
         <div class="card-actions">
           <button type="button" id="expand-all" class="pd-btn pd-btn--secondary">Expand all</button>
           <button type="button" id="collapse-all" class="pd-btn pd-btn--secondary">Collapse all</button>
@@ -110,7 +117,7 @@
           <caption class="pd-visually-hidden">Blocks by stream</caption>
           <thead>
             <tr>
-              <th scope="col">Block (tick to show on the chart)</th>
+              <th scope="col">Capability (tick to show on the roadmap)</th>
               <th scope="col">Start (month)</th>
               <th scope="col">End (month)</th>
               <th scope="col">Effort (1 to 5)</th>
