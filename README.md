@@ -1,6 +1,6 @@
 # Scaling SaaS: a capability roadmap
 
-A static page that shows seven streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. A second chart stacks the effort of all streams by month. The page covers the work of moving an internal enterprise tool to a white-label SaaS product.
+A static page that shows seven streams of work over 36 months. Each stream is split into blocks, and the thickness of a block shows its relative effort. A second chart shows the total effort of all active blocks in each month. The page covers the work of moving an internal enterprise tool to a white-label SaaS product.
 
 The months and effort levels are draft assumptions. The research found no data on how long or how costly these steps are.
 
@@ -9,7 +9,9 @@ The months and effort levels are draft assumptions. The research found no data o
 | File | Purpose |
 |---|---|
 | `index.html` | Page structure |
-| `styles.css` | Styles, including light and dark colour sets |
+| `tokens.css` | Design tokens from the design system "Design system - default", with light and dark values |
+| `bundle.css` | Design system components (`pd-` classes), copied unchanged |
+| `styles.css` | Page layout and chart styles, using tokens only |
 | `data.js` | Streams, blocks, effort and milestones |
 | `app.js` | Chart drawing, tooltips, detail layers, the Edit data view and logic checks |
 | `vercel.json` | Vercel settings (clean URLs and one security header) |

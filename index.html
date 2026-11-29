@@ -1,68 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-AU">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scaling SaaS: a capability roadmap</title>
-  <meta name="description" content="A capability roadmap: seven streams of work over 36 months for scaling an internal enterprise tool into a white-label SaaS product.">
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scaling SaaS: a capability roadmap</title>
+<meta name="description" content="A capability roadmap: seven streams of work over 36 months for scaling an internal enterprise tool into a white-label SaaS product.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D6068'/%3E%3Crect x='6' y='11' width='20' height='2' fill='%23fff'/%3E%3Crect x='6' y='19' width='14' height='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bundle.css">
+<link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <main class="page">
-    <header class="head">
-      <div class="head-row">
-        <h1>Scaling SaaS: a capability roadmap</h1>
-        <button type="button" id="theme" class="icon-btn" aria-label="Colour theme: auto. Select to change."></button>
-      </div>
-    </header>
+<body class="pd-page">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="pd-i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
+  <symbol id="pd-i-alert-triangle" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17h.01"/></symbol>
+  <symbol id="pd-i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="pd-i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="pd-i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <!-- Added in the system's own style (24px grid, 1.5px round stroke) for the theme control. -->
+  <symbol id="pd-i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="pd-i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="pd-i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+</svg>
 
-    <div class="tabs" role="tablist" aria-label="Views">
-      <button type="button" role="tab" id="view-chart" aria-selected="true" aria-controls="chart-view" tabindex="0">Roadmap</button>
-      <button type="button" role="tab" id="view-table" aria-selected="false" aria-controls="table-view" tabindex="-1">Edit data</button>
+<div class="wrap">
+  <header class="pd-pagehead">
+    <div class="head-row">
+      <h1 class="pd-h1">Scaling SaaS: a capability roadmap</h1>
+      <button type="button" id="theme" class="pd-btn pd-btn--tertiary icon-btn" aria-label="Colour theme: auto. Select to change."></button>
     </div>
+  </header>
 
+  <div class="pd-tabs tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="view-chart" aria-selected="true" aria-controls="chart-view" tabindex="0">Roadmap</button>
+    <button type="button" role="tab" id="view-table" aria-selected="false" aria-controls="table-view" tabindex="-1">Edit data</button>
+  </div>
+
+  <main>
     <section id="chart-view" role="tabpanel" aria-labelledby="view-chart">
       <div class="chart-options">
-        <label class="check" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
-        <button type="button" class="link" id="open-about">How to read this</button>
+        <label class="pd-choice" id="deps-label"><input type="checkbox" id="show-deps"> Show all dependencies</label>
+        <button type="button" class="pd-btn pd-btn--tertiary" id="open-about">How to read this</button>
       </div>
-      <p id="empty" class="card empty" hidden>No capabilities are shown on the chart. <button type="button" class="link" id="empty-edit">Open Edit data</button> to turn some on.</p>
-      <article class="card" id="ribbon-card">
+
+      <div id="empty" class="pd-empty" hidden>
+        <svg class="pd-icon pd-icon--lg" aria-hidden="true"><use href="#pd-i-info"/></svg>
+        <h2 class="pd-h2">No capabilities are shown</h2>
+        <p>Turn some on in Edit data to draw the roadmap.</p>
+        <button type="button" class="pd-btn pd-btn--primary" id="empty-edit">Open Edit data</button>
+      </div>
+
+      <article class="pd-card" id="ribbon-card">
         <div class="scroll" tabindex="0" role="region" aria-label="Streams chart, scrolls sideways on narrow screens">
           <svg id="ribbon" role="group" aria-labelledby="ribbon-title"><title id="ribbon-title">Ribbon roadmap</title></svg>
         </div>
       </article>
 
-      <article class="card" id="columns-card">
-        <h2>Effort per month</h2>
-        <ul class="legend" id="legend" aria-label="Streams"></ul>
+      <article class="pd-card" id="columns-card">
+        <h2 class="pd-h2">How much effort does each month need?</h2>
+        <p class="pd-caption chart-note">Total effort of every block that is active in the month. Select a month for the breakdown by stream.</p>
         <div class="scroll" tabindex="0" role="region" aria-label="Effort chart, scrolls sideways on narrow screens">
-          <svg id="columns" role="group" aria-labelledby="columns-title"><title id="columns-title">Stacked columns of total effort per month, by stream</title></svg>
+          <svg id="columns" role="group" aria-labelledby="columns-title"><title id="columns-title">Total effort per month</title></svg>
         </div>
       </article>
     </section>
 
-    <section id="table-view" class="card" role="tabpanel" aria-labelledby="view-table" hidden>
+    <section id="table-view" class="pd-card" role="tabpanel" aria-labelledby="view-table" hidden>
       <div class="card-head">
         <div>
-          <h2>Edit data</h2>
+          <h2 class="pd-h2">Edit data</h2>
           <p class="card-sub">Change the start, end and effort of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart, its timeline and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
         </div>
         <div class="card-actions">
-          <button type="button" id="checks-pill" class="pill" aria-label="Logic checks"></button>
-          <button type="button" id="reset" class="plain">Reset to original values</button>
+          <button type="button" id="checks-pill" class="pd-btn pd-btn--secondary" aria-label="Logic checks"></button>
+          <button type="button" id="reset" class="pd-btn pd-btn--secondary">Reset to original values</button>
         </div>
       </div>
+
       <div class="table-tools">
-        <h3>Blocks</h3>
+        <h3 class="pd-h3">Blocks</h3>
         <div class="card-actions">
-          <button type="button" id="expand-all" class="plain small">Expand all</button>
-          <button type="button" id="collapse-all" class="plain small">Collapse all</button>
+          <button type="button" id="expand-all" class="pd-btn pd-btn--secondary">Expand all</button>
+          <button type="button" id="collapse-all" class="pd-btn pd-btn--secondary">Collapse all</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
+      <div class="pd-table-wrap">
+        <table class="pd-table">
+          <caption class="pd-visually-hidden">Blocks by stream</caption>
           <thead>
             <tr>
               <th scope="col">Block (tick to show on the chart)</th>
@@ -77,9 +102,10 @@
         </table>
       </div>
 
-      <h3 class="spaced"><button type="button" class="sr-toggle" id="ms-toggle" aria-expanded="true" aria-controls="ms-wrap"><span class="sr-name">Milestones</span></button></h3>
-      <div class="table-wrap" id="ms-wrap">
-        <table>
+      <h3 class="pd-h3 spaced"><button type="button" class="sr-toggle" id="ms-toggle" aria-expanded="true" aria-controls="ms-wrap"><span class="sr-name">Milestones</span></button></h3>
+      <div class="pd-table-wrap" id="ms-wrap">
+        <table class="pd-table">
+          <caption class="pd-visually-hidden">Milestones</caption>
           <thead>
             <tr>
               <th scope="col">Milestone</th>
@@ -95,14 +121,16 @@
 
       <details class="json">
         <summary>Edited values as JSON</summary>
-        <textarea id="json" readonly rows="10" aria-label="Edited values as JSON"></textarea>
+        <label class="pd-label" for="json">Edited values</label>
+        <textarea id="json" class="pd-input" readonly rows="10"></textarea>
       </details>
     </section>
   </main>
+</div>
 
-  <div id="tip" class="tip" role="tooltip" hidden></div>
+<div id="tip" class="tip pd-popover" role="tooltip" hidden></div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

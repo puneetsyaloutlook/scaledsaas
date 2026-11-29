@@ -39,6 +39,11 @@
     return n;
   }
 
+  function icon(parent, name, size) {
+    var s = el('svg', { 'class': 'pd-icon' + (size ? ' pd-icon--' + size : ''), 'aria-hidden': 'true' }, parent);
+    el('use', { href: '#pd-i-' + name }, s);
+    return s;
+  }
   function colW() { return Math.round(MW * 0.7); }
   function X(m) { return LEFT + m * MW; }
   function width() { return LEFT + axis * MW + RIGHT; }
@@ -176,7 +181,7 @@
   // ---------- Ribbon chart ----------
   var measureCtx = document.createElement('canvas').getContext('2d');
   function wrapLane(text, maxW) {
-    measureCtx.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
+    measureCtx.font = '600 14px ' + getComputedStyle(document.body).fontFamily;
     var words = text.split(' ');
     var lines = [];
     var cur = '';
@@ -211,14 +216,10 @@
     el('title', { id: 'ribbon-title' }, svg, 'Ribbon roadmap with ' + L.length + ' streams over ' + axis + ' months');
 
     var defs = el('defs', null, svg);
-    var p1 = el('pattern', { id: 'hatch45', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-    el('rect', { width: 6, height: 6, style: 'fill: var(--surface)' }, p1);
-    el('line', { x1: 0, y1: 0, x2: 0, y2: 6, style: 'stroke: var(--ink)', 'stroke-width': 2 }, p1);
-    var p2 = el('pattern', { id: 'hatch135', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(135)' }, defs);
-    el('rect', { width: 6, height: 6, style: 'fill: var(--surface)' }, p2);
-    el('line', { x1: 0, y1: 0, x2: 0, y2: 6, style: 'stroke: var(--ink)', 'stroke-width': 2 }, p2);
     var mk = el('marker', { id: 'arrow', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
     el('path', { d: 'M0,0 L8,4 L0,8 z', 'class': 'dep-arrow' }, mk);
+
+    el('rect', { 'class': 'plot', x: X(0), y: HEAD_H, width: axis * MW, height: L.length * LANE_H }, svg);
 
     // Time axis: years, then ticks every 6 months (every 12 on a long timeline)
     var step = axis > 48 ? 12 : 6;
@@ -228,27 +229,25 @@
       el('text', { 'class': 't2', x: X(12 * y + span / 2), y: 14, 'text-anchor': 'middle' }, svg, 'Year ' + (y + 1));
     }
     for (m = 0; m <= axis; m += step) {
-      el('line', { 'class': m % 12 === 0 ? 'axis-line' : 'grid-line', x1: X(m), x2: X(m), y1: HEAD_H - 6, y2: H - 8 }, svg);
+      el('line', { 'class': 'grid-line', x1: X(m), x2: X(m), y1: HEAD_H - 6, y2: HEAD_H + L.length * LANE_H }, svg);
       el('text', { 'class': 't2 knock', x: X(m), y: 62, 'text-anchor': 'middle' }, svg, String(m));
     }
+    el('line', { 'class': 'axis-line', x1: X(0), x2: X(axis), y1: HEAD_H, y2: HEAD_H }, svg);
     el('text', { 'class': 't2', x: 8, y: 62 }, svg, 'Month');
 
     // Lanes: separator and a selectable stream name
     L.forEach(function (l, k) {
       var s = l.s;
       var y0 = HEAD_H + k * LANE_H;
-      el('line', { 'class': 'grid-line', x1: 0, x2: width(), y1: y0, y2: y0 }, svg);
+      if (k > 0) { el('line', { 'class': 'grid-line', x1: 0, x2: X(axis), y1: y0, y2: y0 }, svg); }
       var cy = y0 + CENTRE;
       var g = el('g', { 'class': 'lane', tabindex: 0, role: 'button', 'aria-label': s.name + ', open stream details' }, svg);
       el('rect', { 'class': 'hit', x: 0, y: y0 + 2, width: LEFT - 8, height: LANE_H - 4 }, g);
-      el('rect', { 'class': 'f' + (l.i + 1), x: 8, y: cy - 5, width: 10, height: 10, rx: 3 }, g);
-      var lines = wrapLane(s.name, LEFT - 36);
-      var tx = el('text', { 'class': 't-lane', x: 26, y: lines.length === 1 ? cy + 4 : cy - 3 }, g);
-      lines.forEach(function (ln, j) { el('tspan', { x: 26, dy: j === 0 ? 0 : 14 }, tx, ln); });
+      var lines = wrapLane(s.name, LEFT - 24);
+      var tx = el('text', { 'class': 't-lane', x: 8, y: lines.length === 1 ? cy + 5 : cy - 3 }, g);
+      lines.forEach(function (ln, j) { el('tspan', { x: 8, dy: j === 0 ? 0 : 17 }, tx, ln); });
       onActivate(g, function () { openStream(s.id); });
     });
-    var yEnd = HEAD_H + L.length * LANE_H;
-    el('line', { 'class': 'grid-line', x1: 0, x2: width(), y1: yEnd, y2: yEnd }, svg);
 
     // Milestones: a line and a short selectable flag (a milestone with no visible blocks is left out)
     state.milestones.forEach(function (ms, i) {
@@ -277,7 +276,7 @@
 
       var g = el('g', { 'class': 'block', 'data-id': b.id, tabindex: 0, role: 'button',
         'aria-label': b.name + '. ' + streamName(b.stream) + '. Months ' + b.start + ' to ' + b.end + '. Effort ' + b.effort + ' of 5. Open details.' }, blocksLayer);
-      el('rect', { 'class': 'vis f' + (si + 1), x: x, y: cy - th / 2, width: w, height: th, rx: Math.min(4, th / 2) }, g);
+      el('rect', { 'class': 'vis', x: x, y: cy - th / 2, width: w, height: th, rx: 2 }, g);
       el('rect', { 'class': 'hit', x: x, y: y0 + 4, width: w, height: LANE_H - 8 }, g);
 
       onActivate(g, function () { hideTip(); openBlock(b.id); });
@@ -332,12 +331,13 @@
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
-    el('title', { id: 'columns-title' }, svg, 'Stacked columns of total effort per month, by stream');
+    el('title', { id: 'columns-title' }, svg, 'Total effort per month');
 
     var v, m;
+    el('rect', { 'class': 'plot', x: X(0), y: PLOT_TOP, width: axis * MW, height: PLOT_H }, svg);
     for (v = 0; v <= yMax; v += gridStep) {
       var gy = bottom - v * unit;
-      el('line', { 'class': v === 0 ? 'axis-line' : 'grid-line', x1: LEFT, x2: W - RIGHT, y1: gy, y2: gy }, svg);
+      el('line', { 'class': v === 0 ? 'axis-line' : 'grid-line', x1: X(0), x2: X(axis), y1: gy, y2: gy }, svg);
       el('text', { 'class': 't2', x: LEFT - 8, y: gy + 4, 'text-anchor': 'end' }, svg, String(v));
     }
     var step = axis > 48 ? 12 : 6;
@@ -353,39 +353,15 @@
     rows.forEach(function (r) {
       var g = el('g', { 'class': 'col', tabindex: 0, role: 'button',
         'aria-label': 'Months ' + r.m + ' to ' + (r.m + 1) + ': total effort ' + r.total + '. Open breakdown.' }, svg);
-      var cum = 0;
-      var lastIdx = -1;
-      r.per.forEach(function (e, i) { if (e > 0) { lastIdx = i; } });
-      r.per.forEach(function (e, i) {
-        if (e <= 0) { return; }
+      if (r.total > 0) {
         var x = X(r.m) + (MW - cw) / 2;
-        var yTop = bottom - (cum + e) * unit + 1;
-        var hh = e * unit - 2;
-        if (i === lastIdx) {
-          var rad = Math.min(4, hh / 2);
-          var d = 'M' + x + ',' + (yTop + hh) + ' V' + (yTop + rad) + ' Q' + x + ',' + yTop + ' ' + (x + rad) + ',' + yTop +
-            ' H' + (x + cw - rad) + ' Q' + (x + cw) + ',' + yTop + ' ' + (x + cw) + ',' + (yTop + rad) + ' V' + (yTop + hh) + ' Z';
-          el('path', { 'class': 'vis f' + (i + 1), d: d }, g);
-        } else {
-          el('rect', { 'class': 'vis f' + (i + 1), x: x, y: yTop, width: cw, height: hh }, g);
-        }
-        cum += e;
-      });
+        var hh = r.total * unit - 1;
+        var yTop = bottom - hh;
+        el('rect', { 'class': 'vis', x: x, y: yTop, width: cw, height: hh, rx: 2 }, g);
+      }
       el('rect', { 'class': 'hit', x: X(r.m), y: PLOT_TOP, width: MW, height: PLOT_H }, g);
       onActivate(g, function () { hideTip(); openMonth(r.m); });
       wireTip(g, function () { tipLines('Months ' + r.m + ' to ' + (r.m + 1), 'Total effort ' + r.total, 'Select for the breakdown'); });
-    });
-  }
-
-  // ---------- Legend (effort chart only; streams with no shown blocks are left out) ----------
-  function drawLegend() {
-    var ul = $('#legend');
-    ul.replaceChildren();
-    lanes().forEach(function (l) {
-      var li = h('li', null, ul);
-      var sw = h('span', { 'class': 'sw' }, li);
-      sw.style.background = 'var(--s' + (l.i + 1) + ')';
-      h('span', null, li, l.s.name);
     });
   }
 
@@ -398,29 +374,22 @@
   function openModal(opts) {
     hideTip();
     var id = 'modal-title-' + (++modalSeq);
-    var dlg = h('dialog', { 'class': 'modal', 'aria-labelledby': id }, document.body);
-    var box = h('div', { 'class': 'mbox' }, dlg);
-    var head = h('div', { 'class': 'mhead' }, box);
+    var dlg = h('dialog', { 'class': 'pd-dialog', 'aria-labelledby': id }, document.body);
+    var head = h('div', { 'class': 'mhead' }, dlg);
     var tw = h('div', null, head);
-    if (opts.kicker) {
-      var k = h('div', { 'class': 'kicker' }, tw);
-      if (opts.kickerIndex !== undefined) {
-        var sw = h('span', { 'class': 'sw' }, k);
-        sw.style.background = 'var(--s' + (opts.kickerIndex + 1) + ')';
-      }
-      h('span', null, k, opts.kicker);
-    }
+    if (opts.kicker) { h('p', { 'class': 'pd-kicker kicker' }, tw, opts.kicker); }
     h('h2', { id: id }, tw, opts.title);
-    var x = h('button', { type: 'button', 'class': 'mclose', 'aria-label': 'Close this layer' }, head, '×');
-    var body = h('div', { 'class': 'mbody' }, box);
+    var x = h('button', { type: 'button', 'class': 'pd-btn pd-btn--tertiary', 'aria-label': 'Close this layer' }, head);
+    icon(x, 'x');
+    var body = h('div', { 'class': 'mbody' }, dlg);
     opts.build(body);
-    var foot = h('div', { 'class': 'mfoot' }, box);
+    var foot = h('div', { 'class': 'pd-dialog-actions' }, dlg);
     var layered = stack.length > 0;
     if (layered) {
-      var back = h('button', { type: 'button', 'class': 'plain' }, foot, 'Back');
+      var back = h('button', { type: 'button', 'class': 'pd-btn pd-btn--secondary' }, foot, 'Back');
       back.addEventListener('click', function () { dlg.close(); });
     }
-    var done = h('button', { type: 'button', 'class': 'plain' }, foot, layered ? 'Close all' : 'Close');
+    var done = h('button', { type: 'button', 'class': 'pd-btn pd-btn--primary' }, foot, layered ? 'Close all' : 'Close');
     done.addEventListener('click', closeAll);
     x.addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
@@ -443,23 +412,17 @@
     var ul = h('ul', null, parent);
     items.forEach(function (t) { h('li', null, ul, t); });
   }
-  function pips(parent, n, si) {
+  function pips(parent, n) {
     var w = h('span', { 'class': 'pips', role: 'img', 'aria-label': 'Effort ' + n + ' of 5' }, parent);
-    for (var i = 1; i <= 5; i++) {
-      var p = h('span', { 'class': 'pip' }, w);
-      if (i <= n) { p.style.background = 'var(--s' + (si + 1) + ')'; }
-    }
+    for (var i = 1; i <= 5; i++) { h('span', { 'class': 'pip' + (i <= n ? ' on' : '') }, w); }
     return w;
   }
   function blockRow(parent, b) {
-    var si = streamIndex(b.stream);
     var btn = h('button', { type: 'button', 'class': 'row' }, parent);
-    var sw = h('span', { 'class': 'sw' }, btn);
-    sw.style.background = 'var(--s' + (si + 1) + ')';
     var txt = h('span', { 'class': 'rt' }, btn);
     h('span', { 'class': 'rn' }, txt, b.name);
     h('span', { 'class': 'rm' }, txt, 'Months ' + b.start + ' to ' + b.end);
-    pips(btn, b.effort, si);
+    pips(btn, b.effort);
     btn.addEventListener('click', function () { openBlock(b.id); });
   }
   function textRow(parent, label, sub, fn) {
@@ -472,14 +435,13 @@
 
   function openBlock(id) {
     var b = blockById(id);
-    var si = streamIndex(b.stream);
     openModal({
-      kicker: streamName(b.stream), kickerIndex: si, title: b.name,
+      kicker: streamName(b.stream), title: b.name,
       build: function (body) {
         var facts = h('div', { 'class': 'facts' }, body);
         h('span', { 'class': 'tv' }, facts, 'Months ' + b.start + ' to ' + b.end);
         h('span', { 'class': 'muted' }, facts, '(' + (b.end - b.start) + ' months)');
-        pips(facts, b.effort, si);
+        pips(facts, b.effort);
         h('span', { 'class': 'muted' }, facts, 'Effort ' + b.effort + ' of 5');
 
         var what = section(body, 'What it is and why it is needed');
@@ -543,7 +505,7 @@
     var end = Math.max.apply(null, list.map(function (b) { return b.end; }));
     var total = state.blocks.filter(function (b) { return b.stream === id; }).length;
     openModal({
-      kicker: 'Stream', kickerIndex: si, title: state.streams[si].name,
+      kicker: 'Stream', title: state.streams[si].name,
       build: function (body) {
         var facts = h('div', { 'class': 'facts' }, body);
         h('span', { 'class': 'tv' }, facts, 'Months ' + start + ' to ' + end);
@@ -581,7 +543,7 @@
           'Each row is a stream. A stream starts when its first block starts.',
           'Thickness is relative effort, from 1 (thin) to 5 (thick).',
           'Diamonds are milestones. Milestones 1 and 2 are conditions on progress. Milestone 3 is a trigger set by committed demand, so its month moves with the market.',
-          'The lower chart adds up the effort of every active block in each month.',
+          'The lower chart adds up the effort of every active block in each month. Select a month to see the breakdown by stream.',
           'A dependency means a block cannot start until another has ended. Hover or focus a block to see its links, or switch all of them on.'
         ]);
         bullets(section(body, 'Terms'), [
@@ -627,13 +589,10 @@
   var headRefs = {};      // stream id -> { box, sum, btn }
   var msRefs = [];        // milestone rows
 
-  function chevron(parent) {
-    var s = el('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, parent);
-    el('path', { d: 'M4 6 L8 10 L12 6' }, s);
-  }
+  function chevron(parent) { icon(parent, 'chevron-down', 'sm'); }
 
   function numInput(value, min, max, label, onChange) {
-    var inp = h('input', { type: 'number', min: min, max: max, step: 1, value: value, 'aria-label': label });
+    var inp = h('input', { 'class': 'pd-input', type: 'number', min: min, max: max, step: 1, value: value, 'aria-label': label });
     inp.addEventListener('input', function () {
       var v = parseInt(inp.value, 10);
       if (isNaN(v)) { return; }
@@ -659,17 +618,15 @@
     rowRefs = {};
     headRefs = {};
     msRefs = [];
-    state.streams.forEach(function (s, i) {
+    state.streams.forEach(function (s) {
       var hr = h('tr', { 'class': 'stream-row' }, tb);
       var th = h('th', { colspan: 6, scope: 'colgroup' }, hr);
       var wrap = h('div', { 'class': 'sr-row' }, th);
       var btn = h('button', { type: 'button', 'class': 'sr-toggle', 'aria-expanded': 'true' }, wrap);
       chevron(btn);
-      var sw = h('span', { 'class': 'sw' }, btn);
-      sw.style.background = 'var(--s' + (i + 1) + ')';
       h('span', { 'class': 'sr-name' }, btn, s.name);
       var sum = h('span', { 'class': 'sr-summary' }, wrap);
-      var lab = h('label', { 'class': 'check sr-show' }, wrap);
+      var lab = h('label', { 'class': 'pd-choice sr-show' }, wrap);
       var box = h('input', { type: 'checkbox', 'aria-label': 'Show every block in ' + s.name + ' on the chart' }, lab);
       h('span', null, lab, 'Show stream');
       headRefs[s.id] = { btn: btn, sum: sum, box: box };
@@ -683,7 +640,7 @@
       state.blocks.filter(function (b) { return b.stream === s.id; }).forEach(function (b) {
         var tr = h('tr', { 'data-id': b.id, 'data-stream': s.id }, tb);
         var nameCell = h('th', { scope: 'row', 'class': 'blk' }, tr);
-        var inc = h('label', { 'class': 'inc' }, nameCell);
+        var inc = h('label', { 'class': 'pd-choice' }, nameCell);
         var cb = h('input', { type: 'checkbox', 'aria-label': 'Show “' + b.name + '” on the chart' }, inc);
         var nm = h('span', null, inc);
         h('span', null, nm, b.name);
@@ -754,16 +711,12 @@
     });
     var pill = $('#checks-pill');
     pill.replaceChildren();
-    var icon = el('svg', { width: 14, height: 14, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, pill);
-    if (!res.problems.length) {
-      el('circle', { cx: 8, cy: 8, r: 8, fill: '#0aac23' }, icon);
-      el('path', { d: 'M4.5 8.3 L7 10.8 L11.5 5.8', fill: 'none', stroke: '#0b0b0b', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, icon);
-      h('span', null, pill, res.count ? 'All ' + res.count + ' checks pass' : 'No checks to run');
-    } else {
-      el('path', { d: 'M8 1 L15.5 14.5 H0.5 Z', fill: '#dc3c3d' }, icon);
-      el('path', { d: 'M8 6 V10 M8 12 V12.2', stroke: '#ffffff', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, icon);
-      h('span', null, pill, res.problems.length + (res.problems.length === 1 ? ' check fails' : ' checks fail'));
-    }
+    var ok = !res.problems.length;
+    var ic = icon(pill, ok ? 'check-circle' : 'alert-triangle', 'sm');
+    ic.style.color = ok ? 'var(--status-success)' : 'var(--status-error)';
+    h('span', null, pill, ok
+      ? (res.count ? 'All ' + res.count + ' checks pass' : 'No checks to run')
+      : res.problems.length + (res.problems.length === 1 ? ' check fails' : ' checks fail'));
     var out = {
       blocks: state.blocks.map(function (b) { return { id: b.id, start: b.start, end: b.end, effort: b.effort, hidden: !!b.hidden }; }),
       milestones: state.milestones.map(function (m) { return { id: m.id, month: m.month }; })
@@ -779,7 +732,6 @@
     $('#ribbon-card').hidden = !any;
     $('#columns-card').hidden = !any;
     if (any) {
-      drawLegend();
       drawRibbon();
       drawColumns();
     }
@@ -852,16 +804,7 @@
     btn.replaceChildren();
     btn.setAttribute('aria-label', 'Colour theme: ' + t + '. Select to change.');
     btn.title = 'Colour theme: ' + t;
-    var s = el('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, btn);
-    if (t === 'light') {
-      el('circle', { cx: 12, cy: 12, r: 4 }, s);
-      el('path', { d: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }, s);
-    } else if (t === 'dark') {
-      el('path', { d: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z' }, s);
-    } else {
-      el('circle', { cx: 12, cy: 12, r: 9 }, s);
-      el('path', { d: 'M12 3a9 9 0 0 1 0 18z', fill: 'currentColor' }, s);
-    }
+    icon(btn, t === 'light' ? 'sun' : (t === 'dark' ? 'moon' : 'contrast'));
   }
   $('#theme').addEventListener('click', function () {
     themeIdx = (themeIdx + 1) % themes.length;
