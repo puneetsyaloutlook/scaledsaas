@@ -76,14 +76,22 @@
       <div class="card-head">
         <div>
           <h2 class="pd-h2">Edit data</h2>
-          <p class="card-sub">Change the start, end, effort and main lens of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart, its timeline and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
+          <p class="card-sub">Change the start, end, effort and main lens of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart and its timeline update at once. If a change creates a scheduling conflict, such as work starting before the work it needs has finished, it is listed here and on the rows involved. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
         </div>
         <div class="card-actions">
-          <button type="button" id="checks-pill" class="pd-btn pd-btn--secondary" aria-label="Logic checks"></button>
           <button type="button" id="reset" class="pd-btn pd-btn--secondary">Reset to original values</button>
         </div>
       </div>
 
+      <div aria-live="polite">
+        <div id="conflicts" class="pd-alert conflicts" data-status="error" hidden>
+          <svg class="pd-icon" aria-hidden="true"><use href="#pd-i-alert-triangle"/></svg>
+          <div>
+            <strong id="conflicts-title"></strong>
+            <ul id="conflicts-list"></ul>
+          </div>
+        </div>
+      </div>
       <div class="table-tools">
         <h3 class="pd-h3">Blocks</h3>
         <div class="card-actions">

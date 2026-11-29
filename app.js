@@ -127,7 +127,7 @@
     shownBlocks().forEach(function (b) {
       count++;
       if (!(b.start >= 0 && b.end <= CAP && b.start < b.end)) {
-        problems.push({ ids: [b.id], text: b.name + ': start must be at least 0, end at most ' + CAP + ', and start before end.' });
+        problems.push({ ids: [b.id], text: '"' + b.name + '" needs a start month of 0 or more, an end month of ' + CAP + ' or less, and an end after its start.' });
       }
     });
     state.streams.forEach(function (s) {
@@ -135,7 +135,7 @@
       for (var k = 1; k < list.length; k++) {
         count++;
         if (list[k].start < list[k - 1].end) {
-          problems.push({ ids: [list[k].id, list[k - 1].id], text: s.name + ': "' + list[k - 1].name + '" and "' + list[k].name + '" overlap.' });
+          problems.push({ ids: [list[k].id, list[k - 1].id], text: 'In ' + s.name + ', "' + list[k].name + '" starts in month ' + list[k].start + ', before "' + list[k - 1].name + '" ends in month ' + list[k - 1].end + '. Work in one stream runs one item at a time.' });
         }
       }
     });
@@ -152,13 +152,13 @@
       shownList(m.needs).forEach(function (d) {
         count++;
         if (d.end > m.month) {
-          problems.push({ ids: [d.id], text: label + ' is in month ' + m.month + ' but "' + d.name + '" ends in month ' + d.end + '.' });
+          problems.push({ ids: [d.id], text: label + ' (month ' + m.month + ') needs "' + d.name + '" finished, but it ends in month ' + d.end + '.' });
         }
       });
       shownList(m.releases).forEach(function (d) {
         count++;
         if (d.start < m.month) {
-          problems.push({ ids: [d.id], text: label + ' is in month ' + m.month + ' but "' + d.name + '" starts in month ' + d.start + '.' });
+          problems.push({ ids: [d.id], text: '"' + d.name + '" starts in month ' + d.start + ', before ' + label + ' (month ' + m.month + ') allows it to start.' });
         }
       });
     });
@@ -673,26 +673,9 @@
         ]);
         bullets(section(body, 'Changing the plan'), [
           'In Edit data, change the months and effort of a block, or untick a block to take it off the chart if the team decides it is not needed.',
-          'The timeline, lanes, effort chart and checks adjust to what is shown. A stream with no blocks shown has no lane.',
-          'Hidden blocks do not count in the checks. A block that needs a hidden block still starts on its own dates.'
+          'The timeline, lanes and effort chart adjust to what is shown. A stream with no blocks shown has no lane.',
+          'Hidden blocks are left out when Edit data looks for scheduling conflicts. A block that needs a hidden block still starts on its own dates.'
         ]);
-      }
-    });
-  }
-
-  function openChecks() {
-    openModal({
-      kicker: 'Logic checks', title: lastCheck.problems.length ? 'Some checks fail' : (lastCheck.count ? 'All ' + lastCheck.count + ' checks pass' : 'No checks to run'),
-      build: function (body) {
-        h('p', { 'class': 'lead' }, body,
-          'Blocks in a stream do not overlap. A block starts after the blocks it needs. Milestones come after the work they need and before the work they release. Maturity levels are reached in order. Blocks that are not shown are left out.');
-        if (lastCheck.problems.length) {
-          var s = section(body, lastCheck.problems.length + ' of ' + lastCheck.count + ' fail');
-          lastCheck.problems.forEach(function (p) {
-            if (p.ids.length) { textRow(s, p.text, 'Open the first block involved', function () { openBlock(p.ids[0]); }); }
-            else { h('p', null, s, p.text); }
-          });
-        }
       }
     });
   }
@@ -829,14 +812,22 @@
     document.querySelectorAll('#blocks-body tr[data-id]').forEach(function (tr) {
       tr.classList.toggle('bad', !!bad[tr.getAttribute('data-id')]);
     });
-    var pill = $('#checks-pill');
-    pill.replaceChildren();
-    var ok = !res.problems.length;
-    var ic = icon(pill, ok ? 'check-circle' : 'alert-triangle', 'sm');
-    ic.style.color = ok ? 'var(--status-success)' : 'var(--status-error)';
-    h('span', null, pill, ok
-      ? (res.count ? 'All ' + res.count + ' checks pass' : 'No checks to run')
-      : res.problems.length + (res.problems.length === 1 ? ' check fails' : ' checks fail'));
+    // Conflicts show only when an edit creates one: a summary at the top and the reason on each row.
+    var box = $('#conflicts');
+    var list = $('#conflicts-list');
+    list.replaceChildren();
+    res.problems.forEach(function (p) { h('li', null, list, p.text); });
+    $('#conflicts-title').textContent = res.problems.length === 1 ? '1 scheduling conflict' : res.problems.length + ' scheduling conflicts';
+    box.hidden = !res.problems.length;
+    document.querySelectorAll('#blocks-body tr[data-id]').forEach(function (tr) {
+      var id = tr.getAttribute('data-id');
+      var cell = tr.querySelector('th.blk');
+      var note = cell.querySelector('.row-conflict');
+      var mine = res.problems.filter(function (p) { return p.ids.indexOf(id) >= 0; });
+      if (!mine.length) { if (note) { note.remove(); } return; }
+      if (!note) { note = h('p', { 'class': 'row-conflict' }, cell); }
+      note.textContent = mine.map(function (p) { return p.text; }).join(' ');
+    });
     var out = {
       blocks: state.blocks.map(function (b) { return { id: b.id, start: b.start, end: b.end, effort: b.effort, lens: b.lens, hidden: !!b.hidden }; }),
       milestones: state.milestones.map(function (m) { return { id: m.id, month: m.month }; })
@@ -910,7 +901,6 @@
     refresh();
   });
   $('#open-about').addEventListener('click', openAbout);
-  $('#checks-pill').addEventListener('click', openChecks);
   $('#empty-edit').addEventListener('click', function () { setView('table', true); });
   $('#expand-all').addEventListener('click', function () {
     state.streams.forEach(function (s) { setCollapsed(s.id, false); });

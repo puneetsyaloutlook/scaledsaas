@@ -91,6 +91,10 @@ h3.spaced { margin: var(--space-lg) 0 var(--space-xs); }
 .pd-table tbody th.blk { font-weight: 400; white-space: normal; }
 .pd-table th.blk .pd-choice { align-items: flex-start; min-height: 0; }
 .pd-table th.blk .pd-choice input { margin-top: var(--space-xs); }
+.conflicts { margin: var(--space-md) 0 0; }
+.conflicts ul { margin: var(--space-xs) 0 0; padding-inline-start: var(--space-md); }
+.conflicts li { margin-bottom: var(--space-xs); }
+.row-conflict { color: var(--text-primary); font-size: var(--text-sm); margin: var(--space-xs) 0 0; font-weight: 400; }
 .hint { color: var(--text-secondary); font-size: var(--text-sm); margin-top: var(--space-xs); }
 .pd-table tr.off th.blk, .pd-table tr.off td { color: var(--text-secondary); }
 .pd-table tr.bad th, .pd-table tr.bad td { background: var(--status-error-bg); }
