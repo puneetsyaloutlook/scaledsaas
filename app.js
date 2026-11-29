@@ -388,7 +388,7 @@
       if (planEnd < axis) {
         el('rect', { 'class': 'beyond', x: X(planEnd), y: yTop, width: (axis - planEnd) * MW, height: yBot - yTop }, svg);
         el('line', { 'class': 'plan-end', x1: X(planEnd), x2: X(planEnd), y1: 6, y2: yBot }, svg);
-        el('text', { 'class': 't-end muted-fill', x: width() - 4, y: 48, 'text-anchor': 'end' }, svg, 'Full plan: ' + fullEnd() + ' months');
+        el('text', { 'class': 't-end', x: X(planEnd) - 6, y: 48, 'text-anchor': 'end' }, svg, 'Plan ends at month ' + planEnd + ' of ' + fullEnd());
       }
       shownBlocks().forEach(function (b) {
         if (b.vs === b.start && b.ve === b.end) { return; }
