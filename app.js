@@ -8,7 +8,7 @@
   // Layout constants (pixels)
   var LEFT = 176;       // space for stream names and the effort axis
   var RIGHT = 28;
-  var HEAD_H = 70;      // years, milestones and month ticks
+  var HEAD_H = 104;     // maturity levels, month label, milestones and month ticks
   var LANE_H = 64;
   var CENTRE = 32;      // ribbon centre line, measured from the top of a lane
   var UNIT = 5.6;       // ribbon thickness per effort level (effort 5 = 28px)
@@ -54,6 +54,38 @@
   function lensName(id) { for (var i = 0; i < LENSES.length; i++) { if (LENSES[i].id === id) { return LENSES[i].name; } } return ''; }
   function lensText(b) { return lensName(b.lens) + (b.lens2 ? ', also ' + lensName(b.lens2).toLowerCase() : ''); }
   var lensFocus = null;
+  var MATURITY = (window.ROADMAP.maturity || []);
+  function maturityMonth(lv) {
+    if (typeof lv.by === 'number') { return lv.by; }
+    for (var i = 0; i < state.milestones.length; i++) { if (state.milestones[i].id === lv.by) { return state.milestones[i].month; } }
+    return null;
+  }
+  function maturityFor(msId) { return MATURITY.filter(function (lv) { return lv.by === msId; })[0] || null; }
+  function maturityWhen(lv) {
+    var i = -1;
+    state.milestones.forEach(function (m, k) { if (m.id === lv.by) { i = k; } });
+    return i >= 0 ? 'milestone ' + (i + 1) + ', month ' + maturityMonth(lv) : 'month ' + maturityMonth(lv);
+  }
+  function drawMaturity(svg) {
+    var prev = 0;
+    el('text', { 'class': 't-head', x: 8, y: 20 }, svg, 'Maturity');
+    MATURITY.forEach(function (lv, i) {
+      var end = maturityMonth(lv);
+      if (end === null) { return; }
+      end = Math.min(end, axis);
+      var x0 = X(prev), x1 = X(end);
+      var g = el('g', { 'class': 'mat', tabindex: 0, role: 'button', 'aria-label': lv.name + ' by ' + maturityWhen(lv) + '. Open details.' }, svg);
+      el('rect', { 'class': 'mat-band mat-' + (i + 1), x: x0 + 1, y: 6, width: Math.max(2, x1 - x0 - 2), height: 22, rx: 2 }, g);
+      measureCtx.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
+      var full = lv.name + ' by month ' + maturityMonth(lv);
+      var label = measureCtx.measureText(full).width + 16 <= x1 - x0 ? full : lv.name;
+      el('text', { 'class': 't-mat', x: x0 + 8, y: 21 }, g, label);
+      el('rect', { 'class': 'hit', x: x0, y: 6, width: Math.max(2, x1 - x0), height: 22 }, g);
+      onActivate(g, function () { openMaturity(i); });
+      wireTip(g, function () { tipLines(lv.name + ' by ' + maturityWhen(lv), lv.def, 'Select for details'); });
+      prev = end;
+    });
+  }
   function hatch(defs, id) {
     var pat = el('pattern', { id: id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
     el('rect', { 'class': 'hatch-bg', x: 0, y: 0, width: 6, height: 6 }, pat);
@@ -129,6 +161,16 @@
           problems.push({ ids: [d.id], text: label + ' is in month ' + m.month + ' but "' + d.name + '" starts in month ' + d.start + '.' });
         }
       });
+    });
+    var prevM = -1;
+    MATURITY.forEach(function (lv, i) {
+      var mm = maturityMonth(lv);
+      if (mm === null) { return; }
+      count++;
+      if (mm <= prevM) {
+        problems.push({ ids: [], text: 'Maturity level "' + lv.name + '" is reached in month ' + mm + ', which is not after the level before it.' });
+      }
+      prevM = mm;
     });
     return { problems: problems, count: count };
   }
@@ -245,11 +287,12 @@
     }
     for (m = 0; m <= axis; m += step) {
       el('line', { 'class': 'grid-line', x1: X(m), x2: X(m), y1: HEAD_H - 6, y2: HEAD_H + L.length * LANE_H }, svg);
-      el('text', { 'class': 't2 knock', x: X(m), y: 62, 'text-anchor': 'middle' }, svg, String(m));
+      el('text', { 'class': 't2 knock', x: X(m), y: 96, 'text-anchor': 'middle' }, svg, String(m));
     }
     el('line', { 'class': 'axis-line', x1: X(0), x2: X(axis), y1: HEAD_H, y2: HEAD_H }, svg);
-    el('text', { 'class': 't2', x: X(axis / 2), y: 14, 'text-anchor': 'middle' }, svg, 'Month');
-    el('text', { 'class': 't-head', x: 8, y: 62 }, svg, 'Capabilities');
+    el('text', { 'class': 't2', x: X(axis / 2), y: 48, 'text-anchor': 'middle' }, svg, 'Month');
+    drawMaturity(svg);
+    el('text', { 'class': 't-head', x: 8, y: 96 }, svg, 'Capabilities');
 
     // Lanes: separator and a selectable stream name
     L.forEach(function (l, k) {
@@ -269,11 +312,11 @@
     state.milestones.forEach(function (ms, i) {
       if (!milestoneShown(ms)) { return; }
       var x = X(ms.month);
-      el('line', { 'class': 'ms-line', x1: x, x2: x, y1: 34, y2: H - 8 }, svg);
+      el('line', { 'class': 'ms-line', x1: x, x2: x, y1: 68, y2: H - 8 }, svg);
       var g = el('g', { 'class': 'ms', tabindex: 0, role: 'button', 'aria-label': 'Milestone ' + (i + 1) + ', month ' + ms.month + ', open details' }, svg);
-      el('rect', { 'class': 'hit', x: x - 8, y: 24, width: 104, height: 22 }, g);
-      el('rect', { 'class': 'ms-diamond', x: x - 4, y: 30, width: 8, height: 8, transform: 'rotate(45 ' + x + ' 34)' }, g);
-      el('text', { 'class': 't-ms', x: x + 10, y: 38 }, g, 'Milestone ' + (i + 1));
+      el('rect', { 'class': 'hit', x: x - 8, y: 58, width: 104, height: 22 }, g);
+      el('rect', { 'class': 'ms-diamond', x: x - 4, y: 64, width: 8, height: 8, transform: 'rotate(45 ' + x + ' 68)' }, g);
+      el('text', { 'class': 't-ms', x: x + 10, y: 72 }, g, 'Milestone ' + (i + 1));
       onActivate(g, function () { openMilestone(i); });
       wireTip(g, function () { tipLines('Milestone ' + (i + 1) + ': ' + ms.name, 'Month ' + ms.month, 'Select for details'); });
     });
@@ -508,6 +551,23 @@
     });
   }
 
+  function openMaturity(i) {
+    var lv = MATURITY[i];
+    openModal({
+      kicker: 'Maturity level ' + (i + 1) + ' of ' + MATURITY.length, title: lv.name,
+      build: function (body) {
+        var facts = h('div', { 'class': 'facts' }, body);
+        h('span', { 'class': 'tv' }, facts, 'Reached by ' + maturityWhen(lv));
+        h('p', { 'class': 'lead' }, section(body, 'What it means'), lv.def);
+        var ms = state.milestones.filter(function (m) { return m.id === lv.by; })[0];
+        if (ms) {
+          var s = section(body, 'Finished by then');
+          shownList(ms.needs).forEach(function (b) { blockRow(s, b); });
+        }
+      }
+    });
+  }
+
   function openMilestone(i) {
     var m = state.milestones[i];
     openModal({
@@ -515,6 +575,8 @@
       build: function (body) {
         var facts = h('div', { 'class': 'facts' }, body);
         h('span', { 'class': 'tv' }, facts, 'Month ' + m.month);
+        var lv = maturityFor(m.id);
+        if (lv) { h('span', { 'class': 'muted' }, facts, 'Product reaches ' + lv.name.toLowerCase()); }
         h('p', { 'class': 'lead' }, section(body, 'What it means'), m.note);
         var needs = shownList(m.needs);
         if (needs.length) {
@@ -581,6 +643,7 @@
           'The lower chart adds up the effort of every active block in each month, split by lens. Select a month to see the breakdown by stream.',
           'A dependency means a block cannot start until another has ended. Hover or focus a block to see its links, or switch all of them on.'
         ]);
+        bullets(section(body, 'Maturity'), ['The band above the chart shows the overall maturity of the product, and by when it reaches each level. Levels are tied to milestones, so they move when a milestone moves.'].concat(MATURITY.map(function (lv) { return lv.name + ': ' + lv.def; })));
         bullets(section(body, 'Lenses'), LENSES.map(function (l) { return l.name + ': ' + l.def; }));
         bullets(section(body, 'Terms'), [
           'Provider: the organisation that owns the tool and sells it.',
@@ -608,11 +671,12 @@
       kicker: 'Logic checks', title: lastCheck.problems.length ? 'Some checks fail' : (lastCheck.count ? 'All ' + lastCheck.count + ' checks pass' : 'No checks to run'),
       build: function (body) {
         h('p', { 'class': 'lead' }, body,
-          'Blocks in a stream do not overlap. A block starts after the blocks it needs. Milestones come after the work they need and before the work they release. Blocks that are not shown are left out.');
+          'Blocks in a stream do not overlap. A block starts after the blocks it needs. Milestones come after the work they need and before the work they release. Maturity levels are reached in order. Blocks that are not shown are left out.');
         if (lastCheck.problems.length) {
           var s = section(body, lastCheck.problems.length + ' of ' + lastCheck.count + ' fail');
           lastCheck.problems.forEach(function (p) {
-            textRow(s, p.text, 'Open the first block involved', function () { openBlock(p.ids[0]); });
+            if (p.ids.length) { textRow(s, p.text, 'Open the first block involved', function () { openBlock(p.ids[0]); }); }
+            else { h('p', null, s, p.text); }
           });
         }
       }

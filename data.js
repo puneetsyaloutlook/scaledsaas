@@ -23,6 +23,11 @@
 */
 window.ROADMAP = {
   months: 36,
+  maturity: [
+    { id: 'workable', name: 'Workable', by: 'ms1', def: 'The product works for one partner and its customers. Support, security and billing are in place, but much is still done by hand.' },
+    { id: 'marketable', name: 'Marketable', by: 'ms2', def: 'New partners can be signed, set up and supported repeatedly without custom work, and the offering competes on the factors buyers check.' },
+    { id: 'delightful', name: 'Delightful', by: 36, def: 'Partners and end users prefer the product. It runs efficiently at scale and the provider improves it from evidence of use.' }
+  ],
   lenses: [
     { id: 'd', name: 'Desirability', def: 'Partners, customers and end users want the product and can use it.' },
     { id: 'v', name: 'Viability', def: 'The provider can sell the product and run it as a business that pays for itself.' },
@@ -36,6 +41,8 @@ window.ROADMAP = {
     { id: 'commercial', name: 'Commercial and go-to-market', intro: 'How the product is priced, sold and passed to partners. It covers partner and customer profiles, a wholesale price list, selection of a pilot partner and the pilot itself, then the partner programme and its wider channels.' },
     { id: 'services', name: 'Services and delivery', intro: 'The people and processes that deliver and support the product once partners sign. It covers the split of support between the provider and partners, delivery for the pilot, training linked to escalation rights, partner success, and support through distributors.' },
     { id: 'operating', name: 'Operating model and organisation', intro: 'How the provider organises itself to run a product business. It covers the test of whether the offering is different enough to justify a separate structure, key leadership roles, service levels and on-call cover, billing, cost allocation, and revenue and tax review.' },
+    { id: 'scale', name: 'Scale and reliability', intro: 'The work that keeps the product fast and available as tenants and usage grow. It covers limits and performance targets per tenant, reliability and recovery commitments, scaling for the largest tenants, and controls that stop large tenants from harming themselves or others.' },
+    { id: 'migration', name: 'Migration and onboarding', intro: 'Moving existing users and data onto the multi-tenant product. It starts with the parent organisation, which becomes the first tenant, then gives new tenants a way to bring their own data and settings in without help from the provider.' },
     { id: 'governance', name: 'Viability governance', intro: 'How the provider sees early whether the product business is working, and who can act on it. It covers the signals to watch and the thresholds agreed in advance, a regular review of those signals, and a check that demand exists before sales spending grows.' },
     { id: 'ai', name: 'AI capability', intro: 'The staged addition of AI features, from a check of foundations to assistive features, step automation and agentic functions. Each stage depends on the one before and on the platform and trust work around it.' }
   ],
@@ -121,11 +128,11 @@ window.ROADMAP = {
     /* Commercial and go-to-market */
     { id: 'c1', stream: 'commercial', start: 3, end: 9, effort: 2, lens: 'v', lens2: 'd',
       name: 'Partner and customer profiles, wholesale price list', short: 'Profiles, wholesale pricing',
-      note: 'A profile of the partner who will resell the product, and a profile of the end customer the partner serves. A wholesale price list sets what partners pay, and it is set so that a partner still earns a margin when it sells to its own customers.\n\nIf the wholesale price leaves no workable margin, partners will not sell the product.',
+      note: 'A profile of the partner who will resell the product, and a profile of the end customer the partner serves. The profiles define three nested audiences: the whole partner market, a target segment within it that the provider turns away today but could serve with a defined set of capabilities, and a showcase partner within that segment. A wholesale price list sets what partners pay, and it is set so that a partner still earns a margin when it sells to its own customers.\n\nIf the wholesale price leaves no workable margin, partners will not sell the product.',
       after: [] },
     { id: 'c2', stream: 'commercial', start: 9, end: 12, effort: 2, lens: 'v', lens2: 'd',
       name: 'Pilot partner selection and agreement', short: 'Pilot partner agreement',
-      note: 'Choose the first partner and agree the terms of the pilot. A partner with a close relationship to the provider is easier to work with. The agreement should avoid exclusivity terms, because they would block later partners.',
+      note: 'Choose the first partner and agree the terms of the pilot. The partner should come from the target segment and meet written criteria: its size, region, regulation level and technology fit, a real need it will use in production, and willingness to be named in a case study. A partner with a close relationship to the provider is easier to work with.\n\nThe agreement should avoid exclusivity terms, because they would block later partners.',
       after: ['t2'] },
     { id: 'c3', stream: 'commercial', start: 12, end: 18, effort: 3, lens: 'd', lens2: 'v',
       name: 'Pilot with one partner', short: 'Pilot partner live',
@@ -192,10 +199,38 @@ window.ROADMAP = {
       note: 'A formal review of the unit against the continuation criteria set in the first block of this stream, using the records of the quarterly viability reviews. The review decides whether the unit continues, changes structure or stops.\n\nThe criteria were agreed at the start, so the decision does not depend on opinions at the time of the review.',
       after: [] },
 
+    /* Scale and reliability */
+    { id: 'r1', stream: 'scale', start: 6, end: 12, effort: 2, lens: 'f', lens2: 'r',
+      name: 'Tenant limits and performance baseline', short: 'Limits and baseline',
+      note: 'Limits on how much compute, storage and request volume each tenant can use, and a measured baseline of performance at the volumes the pilot partner expects. Limits stop one tenant from slowing everyone else down.\n\nThe baseline is what later scaling work is measured against, and it shows early whether the shared platform can carry the expected load.',
+      after: ['p1'] },
+    { id: 'r2', stream: 'scale', start: 12, end: 18, effort: 3, lens: 'f', lens2: 'r',
+      name: 'Reliability targets and disaster recovery', short: 'Reliability and recovery',
+      note: 'Availability targets for the service, redundancy across zones, and a tested plan to restore service and data in another region. Recovery times are written down so they can become contract commitments.\n\nPartners promise availability to their own customers, so the provider has to be able to show it can meet the promise first.',
+      after: ['r1'] },
+    { id: 'r3', stream: 'scale', start: 18, end: 26, effort: 3, lens: 'f', lens2: 'v',
+      name: 'Scaling for the largest tenants', short: 'Large-tenant scaling',
+      note: 'Automatic scaling, and testing at the size of the largest tenants the partners expect to sign. This covers large numbers of users, projects and records in one tenant, and the screens that manage them.\n\nThe largest tenants often bring the most revenue, so the platform must not set a ceiling on the deals partners can win.',
+      after: ['r2'] },
+    { id: 'r4', stream: 'scale', start: 26, end: 34, effort: 2, lens: 'd', lens2: 'f',
+      name: 'Guardrails and controls for large tenants', short: 'Large-tenant guardrails',
+      note: 'Controls that let a large tenant restrict access, share approved settings and templates across teams, and prevent common errors. Administrators also get one view across all of their teams.\n\nLarge organisations buy control as much as features. Without it, their administrators cannot manage the product as it spreads across their teams.',
+      after: ['r3'] },
+
+    /* Migration and onboarding */
+    { id: 'm1', stream: 'migration', start: 12, end: 18, effort: 3, lens: 'f', lens2: 'd',
+      name: 'Move the parent onto the multi-tenant product', short: 'Parent migration',
+      note: 'The parent organisation moves from its own instance onto the multi-tenant product as a tenant, with its history, users and settings. Until it moves, the provider runs two versions of the product.\n\nMoving the parent also tests the tenant model and the migration tools on the user base that knows the product best.',
+      after: ['p3'] },
+    { id: 'm2', stream: 'migration', start: 18, end: 24, effort: 2, lens: 'd', lens2: 'f',
+      name: 'Self-service import for new tenants', short: 'Self-service import',
+      note: 'Tools that let a new tenant bring in its existing data, settings and history from other tools without help from the provider or the partner.\n\nThe cost and risk of moving is often what stops a customer from switching. Self-service import lowers that cost for every partner at once.',
+      after: ['m1'] },
+
     /* Viability governance */
     { id: 'g1', stream: 'governance', start: 0, end: 4, effort: 2, lens: 'v',
       name: 'Viability signals, thresholds and decision rights', short: 'Signals and thresholds',
-      note: 'A short list of signals that show whether the product business is working, each with a threshold agreed before work starts. The signals cover demand (where new pipeline comes from, win rates and sales cycle length), economics (sales cost for each dollar of new recurring revenue, and gross and net retention), and delivery (how much that sales has committed to customers has shipped). The block also names who can slow, change or stop each stream.\n\nAgreeing thresholds in advance means a weak signal leads to a decision, not to a debate about whether the signal matters.',
+      note: 'A short list of signals that show whether the product business is working, each with a threshold agreed before work starts. The signals cover demand (where new pipeline comes from, how many prospects are turned away because a capability is missing, win rates and sales cycle length), economics (sales cost for each dollar of new recurring revenue, and gross and net retention), and delivery (how much that sales has committed to customers has shipped). The block also names who can slow, change or stop each stream.\n\nAgreeing thresholds in advance means a weak signal leads to a decision, not to a debate about whether the signal matters.',
       after: [] },
     { id: 'g2', stream: 'governance', start: 4, end: 36, effort: 1, lens: 'v',
       name: 'Quarterly viability review', short: 'Quarterly review',
@@ -223,11 +258,11 @@ window.ROADMAP = {
   milestones: [
     { id: 'ms1', month: 12, label: 'Milestone 1: pilot partner live', name: 'Pilot partner goes live',
       note: 'The pilot partner is using the product. The foundation blocks listed on this milestone are finished.',
-      needs: ['p1', 'p2', 'p3', 'e3', 't1', 't2', 't3', 'o1', 'o3', 's1', 'c2'],
+      needs: ['p1', 'p2', 'p3', 'e3', 't1', 't2', 't3', 'o1', 'o3', 's1', 'c2', 'r1'],
       releases: ['p4', 'e4', 't4', 'c3', 's2', 'o4'] },
     { id: 'ms2', month: 18, label: 'Milestone 2: next partners sign', name: 'Next partners can sign',
       note: 'Further partners can sign contracts. The pilot has shown that multi-tenant operation, partner support and white-label delivery work.',
-      needs: ['p4', 'e4', 'c3', 's2'],
+      needs: ['p4', 'e4', 'c3', 's2', 'r2', 'm1'],
       releases: ['p5', 'e5', 'c4', 's3', 'a1'] },
     { id: 'ms3', month: 26, label: 'Milestone 3: demand committed', name: 'Demand committed',
       note: 'A trigger, not a date. The most specialised capabilities start only when demand is committed, so this month moves with the market.',

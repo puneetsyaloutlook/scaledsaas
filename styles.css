@@ -29,6 +29,13 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .t-lane { fill: var(--text-primary); font: 600 14px var(--font-sans); }
 .t-ms { fill: var(--text-primary); font: italic 500 12px var(--font-sans); paint-order: stroke; stroke: var(--chart-wash); stroke-width: 4px; }
 .t-head { fill: var(--text-secondary); font: 600 12px var(--font-sans); }
+.mat-band { fill: var(--surface-card); stroke: var(--border-default); }
+.mat-2 { fill: var(--surface-quiet); }
+.mat-3 { fill: var(--surface-quiet); stroke: var(--border-strong); }
+.t-mat { fill: var(--text-primary); font: 600 12px var(--font-sans); }
+.mat { outline: none; cursor: pointer; }
+.mat:hover .t-mat { text-decoration: underline; }
+.mat:focus-visible .hit { stroke: var(--focus); stroke-width: 2px; }
 .vis { fill: var(--chart-1); }
 .lens-d { fill: var(--chart-1); background: var(--chart-1); }
 .lens-v { fill: var(--chart-3); background: var(--chart-3); }
