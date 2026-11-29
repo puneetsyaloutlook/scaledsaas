@@ -56,8 +56,8 @@
   var lensFocus = null;
   var MATURITY = (window.ROADMAP.maturity || []);
   function maturityMonth(lv) {
-    if (typeof lv.by === 'number') { return lv.by; }
-    for (var i = 0; i < state.milestones.length; i++) { if (state.milestones[i].id === lv.by) { return state.milestones[i].month; } }
+    if (typeof lv.by === 'number') { return pace() === 1 ? lv.by : planEnd; }
+    for (var i = 0; i < state.milestones.length; i++) { if (state.milestones[i].id === lv.by) { var m = state.milestones[i]; return m.vm !== undefined ? m.vm : m.month; } }
     return null;
   }
   function maturityFor(msId) { return MATURITY.filter(function (lv) { return lv.by === msId; })[0] || null; }
@@ -101,6 +101,50 @@
   function shownBlocks() { return state.blocks.filter(shown); }
   function shownIn(streamId) { return state.blocks.filter(function (b) { return b.stream === streamId && shown(b); }); }
   function shownList(ids) { return ids.map(blockById).filter(shown); }
+  // ---------- Schedule for the chosen scale ----------
+  // The inputs hold the full plan. At a smaller scale, start months and the length of
+  // blocks that are not fixed are multiplied by the scale's pace, and every block still
+  // starts after the blocks and milestones it needs. At pace 1 this returns the full plan.
+  var planEnd = 0;
+  function pace() { var sc = SCALES[scaleIdx(state.scale)]; return sc && sc.pace ? sc.pace : 1; }
+  function schedule() {
+    var f = pace();
+    var list = shownBlocks().slice().sort(function (a, c) { return a.start - c.start || a.end - c.end; });
+    list.forEach(function (b) {
+      b.dur = b.fixed ? b.end - b.start : Math.max(1, Math.round((b.end - b.start) * f));
+      b.vs = Math.round(b.start * f); b.ve = b.vs + b.dur;
+    });
+    state.milestones.forEach(function (m) { m.vm = Math.round(m.month * f); });
+    for (var pass = 0; pass < 30; pass++) {
+      var moved = false;
+      state.milestones.forEach(function (m) {
+        var v = Math.round(m.month * f);
+        shownList(m.needs).forEach(function (d) { if (!d.untilEnd && d.ve > v) { v = d.ve; } });
+        if (v !== m.vm) { m.vm = v; moved = true; }
+      });
+      var lastInStream = {};
+      list.forEach(function (b) {
+        var s = Math.round(b.start * f);
+        shownList(b.after || []).forEach(function (d) { if (d.ve > s) { s = d.ve; } });
+        var prev = lastInStream[b.stream];
+        if (prev && prev.ve > s) { s = prev.ve; }
+        state.milestones.forEach(function (m) { if (m.releases.indexOf(b.id) >= 0 && m.vm > s) { s = m.vm; } });
+        if (s !== b.vs) { b.vs = s; b.ve = s + b.dur; moved = true; }
+        lastInStream[b.stream] = b;
+      });
+      if (!moved) { break; }
+    }
+    planEnd = 0;
+    list.forEach(function (b) { if (!b.untilEnd && b.ve > planEnd) { planEnd = b.ve; } });
+    state.milestones.forEach(function (m) { if (milestoneShown(m) && m.vm > planEnd) { planEnd = m.vm; } });
+    list.forEach(function (b) { if (b.untilEnd) { b.ve = Math.max(b.vs + 1, planEnd); } });
+  }
+  function fullEnd() {
+    var end = 0;
+    state.blocks.forEach(function (b) { if (!b.hidden && !b.untilEnd && b.end > end) { end = b.end; } });
+    state.milestones.forEach(function (m) { if (m.month > end) { end = m.month; } });
+    return end;
+  }
   function milestoneShown(m) { return shownList(m.needs).length + shownList(m.releases).length > 0; }
   function onActivate(node, fn) {
     node.addEventListener('click', fn);
@@ -112,7 +156,7 @@
   // ---------- Time axis and scale ----------
   function axisMonths() {
     var end = 0;
-    shownBlocks().forEach(function (b) { if (b.end > end) { end = b.end; } });
+    state.blocks.forEach(function (b) { if (!b.hidden && b.end > end) { end = b.end; } });
     state.milestones.forEach(function (m) { if (milestoneShown(m) && m.month > end) { end = m.month; } });
     if (end === 0) { end = state.months; }
     return Math.max(MIN_AXIS, Math.ceil(end / 6) * 6);
@@ -327,15 +371,32 @@
     // Milestones: a line and a short selectable flag (a milestone with no visible blocks is left out)
     state.milestones.forEach(function (ms, i) {
       if (!milestoneShown(ms)) { return; }
-      var x = X(ms.month);
+      var x = X(ms.vm);
       el('line', { 'class': 'ms-line', x1: x, x2: x, y1: 68, y2: H - 8 }, svg);
-      var g = el('g', { 'class': 'ms', tabindex: 0, role: 'button', 'aria-label': 'Milestone ' + (i + 1) + ', month ' + ms.month + ', open details' }, svg);
+      var g = el('g', { 'class': 'ms', tabindex: 0, role: 'button', 'aria-label': 'Milestone ' + (i + 1) + ', month ' + ms.vm + ', open details' }, svg);
       el('rect', { 'class': 'hit', x: x - 8, y: 58, width: 104, height: 22 }, g);
       el('rect', { 'class': 'ms-diamond', x: x - 4, y: 64, width: 8, height: 8, transform: 'rotate(45 ' + x + ' 68)' }, g);
       el('text', { 'class': 't-ms', x: x + 10, y: 72 }, g, 'Milestone ' + (i + 1));
       onActivate(g, function () { openMilestone(i); });
-      wireTip(g, function () { tipLines('Milestone ' + (i + 1) + ': ' + ms.name, 'Month ' + ms.month, 'Select for details'); });
+      wireTip(g, function () { tipLines('Milestone ' + (i + 1) + ': ' + ms.name, 'Month ' + ms.vm, 'Select for details'); });
     });
+
+    // At a smaller scale: shade the months after the plan ends, and outline where each
+    // moved block sits in the full plan.
+    if (pace() < 1) {
+      var yTop = HEAD_H, yBot = HEAD_H + L.length * LANE_H;
+      if (planEnd < axis) {
+        el('rect', { 'class': 'beyond', x: X(planEnd), y: yTop, width: (axis - planEnd) * MW, height: yBot - yTop }, svg);
+        el('line', { 'class': 'plan-end', x1: X(planEnd), x2: X(planEnd), y1: 6, y2: yBot }, svg);
+        el('text', { 'class': 't-end muted-fill', x: width() - 4, y: 48, 'text-anchor': 'end' }, svg, 'Full plan: ' + fullEnd() + ' months');
+      }
+      shownBlocks().forEach(function (b) {
+        if (b.vs === b.start && b.ve === b.end) { return; }
+        var gy = HEAD_H + laneOf[b.stream] * LANE_H + CENTRE;
+        var gth = b.effort * UNIT;
+        el('rect', { 'class': 'ghost', x: X(b.start) + 1, y: gy - gth / 2, width: Math.max(2, (b.end - b.start) * MW - 2), height: gth, rx: 2 }, svg);
+      });
+    }
 
     // Blocks (no text on the chart)
     var pos = {};
@@ -344,13 +405,13 @@
       var si = streamIndex(b.stream);
       var y0 = HEAD_H + laneOf[b.stream] * LANE_H;
       var cy = y0 + CENTRE;
-      var x = X(b.start) + 1;
-      var w = Math.max(2, (b.end - b.start) * MW - 2);
+      var x = X(b.vs) + 1;
+      var w = Math.max(2, (b.ve - b.vs) * MW - 2);
       var th = b.effort * UNIT;
-      pos[b.id] = { x0: X(b.start), x1: X(b.end), cy: cy };
+      pos[b.id] = { x0: X(b.vs), x1: X(b.ve), cy: cy };
 
       var g = el('g', { 'class': 'block', 'data-id': b.id, tabindex: 0, role: 'button',
-        'aria-label': b.name + '. ' + streamName(b.stream) + '. Lens: ' + lensText(b) + '. Months ' + b.start + ' to ' + b.end + '. Effort ' + b.effort + ' of 5. Open details.' }, blocksLayer);
+        'aria-label': b.name + '. ' + streamName(b.stream) + '. Lens: ' + lensText(b) + '. Months ' + b.vs + ' to ' + b.ve + '. Effort ' + b.effort + ' of 5. Open details.' }, blocksLayer);
       el('rect', { 'class': 'vis lens-' + b.lens, x: x, y: cy - th / 2, width: w, height: th, rx: 2 }, g);
       el('rect', { 'class': 'hit', x: x, y: y0 + 4, width: w, height: LANE_H - 8 }, g);
 
@@ -359,7 +420,7 @@
       g.addEventListener('pointerleave', function () { highlight(null); });
       g.addEventListener('focus', function () { highlight(b.id); });
       g.addEventListener('blur', function () { highlight(null); });
-      wireTip(g, function () { tipLines(b.name, lensText(b), 'Months ' + b.start + ' to ' + b.end + ', effort ' + b.effort + ' of 5', 'Select for details'); });
+      wireTip(g, function () { tipLines(b.name, lensText(b), 'Months ' + b.vs + ' to ' + b.ve + ', effort ' + b.effort + ' of 5', 'Select for details'); });
     });
 
     // Dependencies (hidden unless switched on or a block is highlighted)
@@ -383,12 +444,12 @@
     for (var m = 0; m < axis; m++) {
       var perStream = state.streams.map(function (s) {
         var sum = 0;
-        shownIn(s.id).forEach(function (b) { if (b.start <= m && m < b.end) { sum += b.effort; } });
+        shownIn(s.id).forEach(function (b) { if (b.vs <= m && m < b.ve) { sum += b.effort; } });
         return sum;
       });
       var perLens = {};
       LENSES.forEach(function (l) { perLens[l.id] = 0; });
-      shownBlocks().forEach(function (b) { if (b.start <= m && m < b.end) { perLens[b.lens] = (perLens[b.lens] || 0) + b.effort; } });
+      shownBlocks().forEach(function (b) { if (b.vs <= m && m < b.ve) { perLens[b.lens] = (perLens[b.lens] || 0) + b.effort; } });
       rows.push({ m: m, per: perStream, lens: perLens, total: perStream.reduce(function (a, c) { return a + c; }, 0) });
     }
     return rows;
@@ -418,6 +479,7 @@
 
     var v, m;
     el('rect', { 'class': 'plot', x: X(0), y: PLOT_TOP, width: axis * MW, height: PLOT_H }, svg);
+    if (planEnd < axis) { el('rect', { 'class': 'beyond', x: X(planEnd), y: PLOT_TOP, width: (axis - planEnd) * MW, height: PLOT_H }, svg); }
     for (v = 0; v <= yMax; v += gridStep) {
       var gy = bottom - v * unit;
       el('line', { 'class': v === 0 ? 'axis-line' : 'grid-line', x1: X(0), x2: X(axis), y1: gy, y2: gy }, svg);
@@ -430,7 +492,7 @@
     el('text', { 'class': 't2', x: 8, y: bottom + 18 }, svg, 'Month');
     state.milestones.forEach(function (ms) {
       if (!milestoneShown(ms)) { return; }
-      el('line', { 'class': 'ms-line', x1: X(ms.month), x2: X(ms.month), y1: PLOT_TOP, y2: bottom }, svg);
+      el('line', { 'class': 'ms-line', x1: X(ms.vm), x2: X(ms.vm), y1: PLOT_TOP, y2: bottom }, svg);
     });
 
     rows.forEach(function (r) {
@@ -511,7 +573,7 @@
     var btn = h('button', { type: 'button', 'class': 'row' }, parent);
     var txt = h('span', { 'class': 'rt' }, btn);
     h('span', { 'class': 'rn' }, txt, b.name);
-    h('span', { 'class': 'rm' }, txt, 'Months ' + b.start + ' to ' + b.end);
+    h('span', { 'class': 'rm' }, txt, 'Months ' + b.vs + ' to ' + b.ve);
     pips(btn, b.effort);
     btn.addEventListener('click', function () { openBlock(b.id); });
   }
@@ -529,8 +591,8 @@
       kicker: streamName(b.stream), title: b.name,
       build: function (body) {
         var facts = h('div', { 'class': 'facts' }, body);
-        h('span', { 'class': 'tv' }, facts, 'Months ' + b.start + ' to ' + b.end);
-        h('span', { 'class': 'muted' }, facts, '(' + (b.end - b.start) + ' months)');
+        h('span', { 'class': 'tv' }, facts, 'Months ' + b.vs + ' to ' + b.ve);
+        h('span', { 'class': 'muted' }, facts, '(' + (b.ve - b.vs) + ' months' + (b.vs !== b.start || b.ve !== b.end ? '; months ' + b.start + ' to ' + b.end + ' in the full plan' : '') + ')');
         pips(facts, b.effort);
         h('span', { 'class': 'muted' }, facts, 'Effort ' + b.effort + ' of 5');
         var lf = h('div', { 'class': 'facts' }, body);
@@ -552,8 +614,8 @@
         }
         var ms = [];
         state.milestones.forEach(function (m, i) {
-          if (m.needs.indexOf(id) >= 0) { ms.push({ i: i, text: 'Finished by milestone ' + (i + 1) + ' (month ' + m.month + ')' }); }
-          if (m.releases.indexOf(id) >= 0) { ms.push({ i: i, text: 'Starts at or after milestone ' + (i + 1) + ' (month ' + m.month + ')' }); }
+          if (m.needs.indexOf(id) >= 0) { ms.push({ i: i, text: 'Finished by milestone ' + (i + 1) + ' (month ' + m.vm + ')' }); }
+          if (m.releases.indexOf(id) >= 0) { ms.push({ i: i, text: 'Starts at or after milestone ' + (i + 1) + ' (month ' + m.vm + ')' }); }
         });
         if (ms.length) {
           var ms2 = section(body, 'Milestones');
@@ -592,7 +654,7 @@
       kicker: 'Milestone ' + (i + 1), title: m.name,
       build: function (body) {
         var facts = h('div', { 'class': 'facts' }, body);
-        h('span', { 'class': 'tv' }, facts, 'Month ' + m.month);
+        h('span', { 'class': 'tv' }, facts, 'Month ' + m.vm + (m.vm !== m.month ? ' (month ' + m.month + ' in the full plan)' : ''));
         var lv = maturityFor(m.id);
         if (lv) { h('span', { 'class': 'muted' }, facts, 'Product reaches ' + lv.name.toLowerCase()); }
         h('p', { 'class': 'lead' }, section(body, 'What it means'), m.note);
@@ -612,9 +674,9 @@
 
   function openStream(id) {
     var si = streamIndex(id);
-    var list = shownIn(id).sort(function (a, c) { return a.start - c.start; });
-    var start = Math.min.apply(null, list.map(function (b) { return b.start; }));
-    var end = Math.max.apply(null, list.map(function (b) { return b.end; }));
+    var list = shownIn(id).sort(function (a, c) { return a.vs - c.vs; });
+    var start = Math.min.apply(null, list.map(function (b) { return b.vs; }));
+    var end = Math.max.apply(null, list.map(function (b) { return b.ve; }));
     var total = state.blocks.filter(function (b) { return b.stream === id; }).length;
     openModal({
       kicker: 'Stream', title: state.streams[si].name,
@@ -640,7 +702,7 @@
         state.streams.forEach(function (s, i) {
           if (row.per[i] <= 0) { return; }
           var sec = section(body, s.name + ': ' + row.per[i]);
-          shownIn(s.id).filter(function (b) { return b.start <= m && m < b.end; })
+          shownIn(s.id).filter(function (b) { return b.vs <= m && m < b.ve; })
             .forEach(function (b) { blockRow(sec, b); });
         });
       }
@@ -857,6 +919,7 @@
   }
 
   function refresh() {
+    schedule();
     axis = axisMonths();
     fitScale();
     var any = shownBlocks().length > 0;
@@ -910,7 +973,9 @@
     });
     var cur = SCALES[scaleIdx(state.scale)];
     var outN = state.blocks.filter(function (b) { return !inScale(b); }).length;
-    $('#scale-note-text').textContent = 'Showing the plan for ' + cur.name.charAt(0).toLowerCase() + cur.name.slice(1) + '.' + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' not needed at this scale and are left out.' : ' Every capability is included.');
+    schedule();
+    var lenTxt = planEnd < fullEnd() ? ' The plan takes ' + planEnd + ' months, against ' + fullEnd() + ' for the full plan.' : '';
+    $('#scale-note-text').textContent = 'Showing the plan for ' + cur.name.charAt(0).toLowerCase() + cur.name.slice(1) + '.' + lenTxt + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' not needed at this scale and are left out.' : ' Every capability is included.');
     $('#scale-def').textContent = cur.def + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' left out at this scale.' : ' Every capability is included.');
   }
   buildScaleBar();
@@ -935,6 +1000,7 @@
         bullets(section(body, 'Inputs'), [
           'Client scale: how many clients the organisation aims to serve. Capabilities not needed at that scale are left out of the roadmap.',
           'Capabilities: change the start, end, effort and main lens, or untick one to take it off the roadmap. The info icon opens its description.',
+          'Months are for the full plan at 100 or more clients. At a smaller scale the roadmap shortens the plan from these months: work that depends on the number of clients takes less time and starts sooner, while fixed-length work such as audits, certifications, the core platform and the pilot keeps its length.',
           'Milestones: change the month of each milestone.'
         ]);
         bullets(section(body, 'Conflicts'), ['If a change makes work start before the work it needs has finished, or breaks a milestone, the conflict is listed above the table and on the rows involved.']);

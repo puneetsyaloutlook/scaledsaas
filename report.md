@@ -511,7 +511,9 @@ Not every provider aims for hundreds of clients. A provider that plans to serve 
 
 The work that stays at every scale is the work any outside client will check before it signs or relies on after: the tenant model, identity and audit, branding, accessibility conformance, contracts, security evidence and audits, reliability and recovery, the pilot, the operating model, viability governance and the AI foundations. Inference: a small number of large clients can make some of this work harder rather than easier. Large clients are more likely to ask for dedicated hosting, data residency and sector certifications, and the loss of one client has a larger effect on revenue, so concentration tracking and viability governance matter more.
 
-The control leaves the months of the remaining capabilities unchanged. At a smaller scale the remaining work may also be lighter or faster, and that is a planning judgement for Edit inputs.
+The control also shortens the plan. The months in Edit inputs are for the full plan at 100 or more clients. At a smaller scale, each start month and the length of each capability are multiplied by a pace for that scale: 0.6 at about 5 clients and 0.8 at 10 to 50 clients. Fifteen capabilities keep their full length, because their length does not depend on the number of clients: the core platform (the tenant model, identity and configuration), IP assignments, security evidence, the SOC 2 or ISO 27001 audit, government and sector certifications, the pilot, moving the parent onto the product and the accessibility conformance report. Every capability still starts after the work and milestones it needs. The roadmap keeps the full calendar on its time axis, shades the months after the shorter plan ends, and outlines where each moved capability sits in the full plan.
+
+On these values the plan takes 31 months at about 5 clients and 33 months at 10 to 50 clients, against 36 for the full plan. The audit and certification lead times set most of the remaining length, and the pilot sets the timing of the first milestone. The pace values and the choice of fixed-length capabilities are this report's judgement.
 
 ### Dependencies and milestones link the capabilities
 
@@ -532,7 +534,7 @@ Three elements apply to the roadmap as a whole rather than to one stream. The ma
 | Months and durations | Judgement |
 | Effort values | Judgement |
 | Lens tags | Judgement, open to change in Edit inputs |
-| The scale at which each capability is needed | Judgement |
+| The scale at which each capability is needed, the pace for each scale and which capabilities keep a fixed length | Judgement |
 | Maturity levels and audiences | Practice framework |
 
 ## AI capabilities should reuse the same utilities in three stages

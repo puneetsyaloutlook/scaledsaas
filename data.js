@@ -10,6 +10,13 @@
   ('dozens' or 'many'). Blocks without one are needed at every scale. The scale
   control above the chart leaves out blocks that the chosen scale does not need.
 
+  Months are for the full plan (100 or more clients). At a smaller scale the roadmap
+  shortens the plan: each scale has a `pace` that multiplies start months and the
+  length of blocks, except blocks marked `fixed: true`, whose length does not depend on
+  the number of clients (for example audits and the pilot). Blocks still start after
+  the blocks and milestones they need. A block marked `untilEnd: true` runs to the
+  end of the plan.
+
   Each block has a `lens`: the main risk it reduces, using the four lenses below
   (d desirability, v viability, f feasibility, r responsibility). `lens2` is optional
   and names a second lens the block also contributes to.
@@ -31,9 +38,9 @@ window.ROADMAP = {
   // scale at which it is needed (`scale`); blocks without one are needed at every scale.
   scale: 'many',
   scales: [
-    { id: 'few', name: 'About 5 clients', detail: 'About 5', def: 'A handful of named clients, each known personally. The provider sets up, migrates and supports each one directly, so it does not need self-service, partners or programmes.' },
-    { id: 'dozens', name: '10 to 50 clients', detail: '10 to 50', def: 'Enough clients that set-up, sales and support must be repeatable, but still sold and supported by the provider’s own people.' },
-    { id: 'many', name: '100 or more clients', detail: '100+', def: 'Too many clients to handle one at a time. Provisioning, import, support and selling need self-service and partners.' }
+    { id: 'few', name: 'About 5 clients', detail: 'About 5', pace: 0.6, def: 'A handful of named clients, each known personally. The provider sets up, migrates and supports each one directly, so it does not need self-service, partners or programmes.' },
+    { id: 'dozens', name: '10 to 50 clients', detail: '10 to 50', pace: 0.8, def: 'Enough clients that set-up, sales and support must be repeatable, but still sold and supported by the provider’s own people.' },
+    { id: 'many', name: '100 or more clients', detail: '100+', pace: 1, def: 'Too many clients to handle one at a time. Provisioning, import, support and selling need self-service and partners.' }
   ],
   maturity: [
     { id: 'workable', name: 'Workable', by: 'ms1', def: 'The product works for one client and its users. Support, security and billing are in place, but much is still done by hand.' },
@@ -60,15 +67,15 @@ window.ROADMAP = {
   ],
   blocks: [
     /* Product platform */
-    { id: 'p1', stream: 'platform', start: 2, end: 6, effort: 4, lens: 'f', lens2: 'r',
+    { id: 'p1', stream: 'platform', start: 2, end: 6, effort: 4, fixed: true, lens: 'f', lens2: 'r',
       name: 'Tenant tree and isolation', short: 'Tenant tree, isolation',
       note: 'Every client organisation that uses the product is a tenant. The tree has three levels: the provider, each client organisation, and its users. A client can split its tenant into divisions, and its users can include its own customers as well as its staff. Every record, queue, search index and log line includes a tenant key, and one central layer applies the tenant filter to every request.\n\nThis stops one client’s data from appearing to another, and it keeps a client’s staff and customers apart where they need to be. Every later block depends on it, so it comes first.',
       after: [] },
-    { id: 'p2', stream: 'platform', start: 6, end: 9, effort: 5, lens: 'f', lens2: 'r',
+    { id: 'p2', stream: 'platform', start: 6, end: 9, effort: 5, fixed: true, lens: 'f', lens2: 'r',
       name: 'Identity, permissions, entitlements and audit', short: 'Identity, permissions, audit',
       note: 'Each tenant signs in through its own identity provider, and a client can use a separate sign-in for its own customers. Permissions are limited by role and scope, and provider support staff can act inside a client’s tenant only with that client’s recorded consent. Entitlements, which record what each tenant has bought, are stored separately from feature flags, which control release. Every action is written to an audit log with the tenant it belongs to.\n\nCustomers need to control their own users, and security reviews ask for this evidence. Keeping entitlements apart from flags means a release switch cannot change what a client is entitled to.',
       after: [] },
-    { id: 'p3', stream: 'platform', start: 9, end: 12, effort: 4, lens: 'f', lens2: 'd',
+    { id: 'p3', stream: 'platform', start: 9, end: 12, effort: 4, fixed: true, lens: 'f', lens2: 'd',
       name: 'Configuration, domains and tenant lifecycle', short: 'Config, domains, lifecycle',
       note: 'Configuration of the core workflows is stored as data, not code, so each tenant can differ without a separate build. Tenants can use their own domain names, so the product appears at the client’s own address. Creating, suspending, moving and deleting a tenant are scripted operations that can be repeated.\n\nThe provider will set up many clients. Doing this by hand for each one would limit how many tenants it can support.',
       after: [] },
@@ -106,7 +113,7 @@ window.ROADMAP = {
       name: 'Tenant templates, brandable help and release notes', short: 'Templates, brandable help',
       note: 'Templates let a client set up a new division or team in a few steps with sensible defaults. Help content and release notes can show the client’s name and brand, and the client can edit them.\n\nA client’s staff and customers should see support content that matches the product they know, not the provider’s brand.',
       after: [] },
-    { id: 'e5', stream: 'experience', start: 18, end: 24, effort: 2, lens: 'r', lens2: 'd',
+    { id: 'e5', stream: 'experience', start: 18, end: 24, effort: 2, fixed: true, lens: 'r', lens2: 'd',
       name: 'Accessibility conformance report', short: 'Accessibility report',
       note: 'A formal report on how well the product meets accessibility standards, written on the Voluntary Product Accessibility Template (VPAT). Public sector and large enterprise buyers often ask for it.\n\nCustomer branding and content changes can make an earlier report inaccurate, so the report is rechecked whenever the limits on theming change.',
       after: [] },
@@ -116,7 +123,7 @@ window.ROADMAP = {
       after: [] },
 
     /* Trust, legal and compliance */
-    { id: 't1', stream: 'trust', start: 0, end: 3, effort: 2, lens: 'r', lens2: 'v',
+    { id: 't1', stream: 'trust', start: 0, end: 3, effort: 2, fixed: true, lens: 'r', lens2: 'v',
       name: 'IP assignments and open-source audit', short: 'IP and licence audit',
       note: 'Written assignments confirm that the organisation owns the code, designs and content of the tool, including work done by employees and contractors. An audit lists the open-source components and the conditions of their licences.\n\nA buyer will ask who owns the product and whether any licence prevents offering it as a service. The answers decide whether the product can be sold at all, so this is done first.',
       after: [] },
@@ -124,15 +131,15 @@ window.ROADMAP = {
       name: 'Client terms, data processing agreement and sub-processor list', short: 'Contracts and data terms',
       note: 'The legal documents for selling the product: a client agreement, terms the client can give its own customers when it offers the product to them under its brand, a data processing agreement, and a list of sub-processors, which are the outside companies that handle client data on the provider’s behalf.\n\nThese set who is responsible for what, and enterprise buyers ask for them before they sign.',
       after: [] },
-    { id: 't3', stream: 'trust', start: 8, end: 12, effort: 3, lens: 'r', lens2: 'd',
+    { id: 't3', stream: 'trust', start: 8, end: 12, effort: 3, fixed: true, lens: 'r', lens2: 'd',
       name: 'Security evidence and incident process', short: 'Security evidence',
       note: 'The evidence a security review asks for: a completed Cloud Security Alliance questionnaire (CAIQ), an independent penetration test, an incident and breach process with notification times written into contracts, backup and recovery that has been tested, and clearance to use the product name as a trademark.\n\nHaving this ready before the pilot shortens the client’s own approval process.',
       after: [] },
-    { id: 't4', stream: 'trust', start: 12, end: 24, effort: 4, lens: 'r', lens2: 'd',
+    { id: 't4', stream: 'trust', start: 12, end: 24, effort: 4, fixed: true, lens: 'r', lens2: 'd',
       name: 'SOC 2 or ISO 27001, and CSA STAR listing', short: 'SOC 2 or ISO 27001',
       note: 'An independent audit of the provider’s security controls. SOC 2 Type 1 reports that the controls are designed correctly at one point in time. Type 2 reports that they worked over a period of time. ISO 27001 is an alternative certification. A listing in the Cloud Security Alliance’s STAR registry then makes the results public.\n\nMany enterprise clients cannot sign without one of these reports.',
       after: [] },
-    { id: 't5', stream: 'trust', start: 26, end: 34, effort: 3, lens: 'r', lens2: 'v',
+    { id: 't5', stream: 'trust', start: 26, end: 34, effort: 3, fixed: true, lens: 'r', lens2: 'v',
       name: 'Government and sector certifications', short: 'Government, sector certifications',
       note: 'Certifications that particular sectors and governments require: FedRAMP for US federal agencies, Cyber Essentials Plus in the UK, and contract terms and controls for health and financial services clients.\n\nEach takes months and has running costs, so each starts only once demand for it is committed.',
       after: [] },
@@ -146,7 +153,7 @@ window.ROADMAP = {
       name: 'Pilot client selection and agreement', short: 'Pilot client agreement',
       note: 'Choose the first client and agree the terms of the pilot. The client should come from the target segment and meet written criteria: its size, region, regulation level and technology fit, a real need it will use in production, and willingness to be named in a case study. A client with a close relationship to the provider is easier to work with.\n\nThe agreement should avoid custom features or exclusive terms for this client, because they would split the product.',
       after: ['t2'] },
-    { id: 'c3', stream: 'commercial', start: 12, end: 18, effort: 3, lens: 'd', lens2: 'v',
+    { id: 'c3', stream: 'commercial', start: 12, end: 18, effort: 3, fixed: true, lens: 'd', lens2: 'v',
       name: 'Pilot with one client', short: 'Pilot client live',
       note: 'One client runs the product with some of its own staff and, where relevant, its customers, under its own brand. The pilot tests multi-tenant operation, support and client branding under real use, and it measures the time from signing to first value.\n\nIts results decide whether further clients are signed at milestone 2.',
       after: ['p3', 't3'] },
@@ -230,7 +237,7 @@ window.ROADMAP = {
       after: ['r3'] },
 
     /* Migration and onboarding */
-    { id: 'm1', stream: 'migration', start: 12, end: 18, effort: 3, lens: 'f', lens2: 'd',
+    { id: 'm1', stream: 'migration', start: 12, end: 18, effort: 3, fixed: true, lens: 'f', lens2: 'd',
       name: 'Move the parent onto the multi-tenant product', short: 'Parent migration',
       note: 'The parent organisation moves from its own instance onto the multi-tenant product as a tenant, with its history, users and settings. Until it moves, the provider runs two versions of the product.\n\nMoving the parent also tests the tenant model and the migration tools on the user base that knows the product best.',
       after: ['p3'] },
@@ -244,7 +251,7 @@ window.ROADMAP = {
       name: 'Viability signals, thresholds and decision rights', short: 'Signals and thresholds',
       note: 'A short list of signals that show whether the product business is working, each with a threshold agreed before work starts. The signals cover demand (where new pipeline comes from, how many prospects are turned away because a capability is missing, win rates and sales cycle length), economics (sales cost for each dollar of new recurring revenue, and gross and net retention), and delivery (how much that sales has committed to clients has shipped). The block also names who can slow, change or stop each stream.\n\nAgreeing thresholds in advance means a weak signal leads to a decision, not to a debate about whether the signal matters.',
       after: [] },
-    { id: 'g2', stream: 'governance', start: 4, end: 36, effort: 1, lens: 'v',
+    { id: 'g2', stream: 'governance', start: 4, end: 36, effort: 1, untilEnd: true, lens: 'v',
       name: 'Quarterly viability review', short: 'Quarterly review',
       note: 'A review each quarter of the signals against their thresholds, with input from sales, delivery and support staff as well as the figures. Each review records one of three outcomes for each stream: continue, adjust or stop. The formal continuation review in the operating model stream uses these records.\n\nA regular review finds problems while they are still cheap to fix, for example sales targets that depend on features that have not shipped, or pipeline that comes only from outbound effort.',
       after: ['g1'] },
