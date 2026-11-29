@@ -92,7 +92,12 @@
     el('rect', { 'class': 'hatch-line', x: 0, y: 0, width: 2, height: 6 }, pat);
   }
   function names(ids) { return ids.map(function (i) { var b = blockById(i); return b ? b.name : i; }); }
-  function shown(b) { return !!b && !b.hidden; }
+  var SCALES = (window.ROADMAP.scales || []);
+  function scaleIdx(id) { for (var i = 0; i < SCALES.length; i++) { if (SCALES[i].id === id) { return i; } } return 0; }
+  function scaleName(id) { return SCALES[scaleIdx(id)] ? SCALES[scaleIdx(id)].name : ''; }
+  // A block is in scope when the chosen client scale is at least the smallest scale it is needed at.
+  function inScale(b) { return !b.scale || !state.scale || scaleIdx(state.scale) >= scaleIdx(b.scale); }
+  function shown(b) { return !!b && !b.hidden && inScale(b); }
   function shownBlocks() { return state.blocks.filter(shown); }
   function shownIn(streamId) { return state.blocks.filter(function (b) { return b.stream === streamId && shown(b); }); }
   function shownList(ids) { return ids.map(blockById).filter(shown); }
@@ -656,6 +661,7 @@
           'The lower chart adds up the effort of every active block in each month, split by lens. Select a month to see the breakdown by stream.',
           'A dependency means a block cannot start until another has ended. Hover or focus a block to see its links, or switch all of them on.'
         ]);
+        bullets(section(body, 'Client scale'), ['The scale control sets how many clients the organisation aims to serve. Capabilities that only matter at a larger scale are left out of the chart, the effort chart and the scheduling checks.'].concat(SCALES.map(function (sc) { return sc.name + ': ' + sc.def; })));
         bullets(section(body, 'Maturity'), ['The band above the chart shows the overall maturity of the product, and by when it reaches each level. Levels are tied to milestones, so they move when a milestone moves.'].concat(MATURITY.map(function (lv) { return lv.name + ': ' + lv.def; })));
         bullets(section(body, 'Lenses'), LENSES.map(function (l) { return l.name + ': ' + l.def; }));
         bullets(section(body, 'Terms'), [
@@ -730,7 +736,7 @@
       btn.addEventListener('click', function () { setCollapsed(s.id, btn.getAttribute('aria-expanded') === 'true'); });
       box.addEventListener('change', function () {
         var on = box.checked;
-        state.blocks.forEach(function (b) { if (b.stream === s.id) { b.hidden = !on; } });
+        state.blocks.forEach(function (b) { if (b.stream === s.id && inScale(b)) { b.hidden = !on; } });
         refresh();
       });
 
@@ -778,15 +784,20 @@
     state.blocks.forEach(function (b) {
       var r = rowRefs[b.id];
       if (!r) { return; }
+      var inS = inScale(b);
       r.box.checked = shown(b);
+      r.box.disabled = !inS;
       r.tr.classList.toggle('off', !shown(b));
       var dependants = shownBlocks().filter(function (o) { return (o.after || []).indexOf(b.id) >= 0; });
-      r.hint.textContent = (!shown(b) && dependants.length)
-        ? 'Not shown. Blocks that need it still start on their own dates: ' + dependants.map(function (d) { return d.name; }).join('; ') + '.'
-        : (!shown(b) ? 'Not shown on the chart.' : '');
+      r.hint.textContent = !inS
+        ? 'Not needed at ' + scaleName(state.scale) + '. Needed from ' + scaleName(b.scale) + '.'
+        : (!shown(b) && dependants.length)
+          ? 'Hidden from the chart. These capabilities need it first, and their dates have not changed: ' + dependants.map(function (d) { return d.name; }).join('; ') + '.'
+          : (!shown(b) ? 'Hidden from the chart.' : '');
     });
     state.streams.forEach(function (s) {
-      var all = state.blocks.filter(function (b) { return b.stream === s.id; });
+      var all = state.blocks.filter(function (b) { return b.stream === s.id && inScale(b); });
+      var out = state.blocks.filter(function (b) { return b.stream === s.id && !inScale(b); }).length;
       var on = shownIn(s.id);
       var ref = headRefs[s.id];
       ref.box.checked = on.length === all.length;
@@ -794,7 +805,8 @@
       var range = on.length
         ? ', months ' + Math.min.apply(null, on.map(function (b) { return b.start; })) + ' to ' + Math.max.apply(null, on.map(function (b) { return b.end; }))
         : '';
-      ref.sum.textContent = on.length + ' of ' + all.length + ' shown' + range;
+      ref.box.disabled = !all.length;
+      ref.sum.textContent = on.length + ' of ' + all.length + ' shown' + range + (out ? '; ' + out + ' not needed at this scale' : '');
     });
     msRefs.forEach(function (r) {
       var on = milestoneShown(r.m);
@@ -830,6 +842,7 @@
     });
     var out = {
       blocks: state.blocks.map(function (b) { return { id: b.id, start: b.start, end: b.end, effort: b.effort, lens: b.lens, hidden: !!b.hidden }; }),
+      scale: state.scale,
       milestones: state.milestones.map(function (m) { return { id: m.id, month: m.month }; })
     };
     $('#json').value = JSON.stringify(out, null, 2);
@@ -859,6 +872,7 @@
     var k = Math.max(0, VIEWS.indexOf(view));
     closeAll();
     panels.forEach(function (p, i) { p.hidden = i !== k; });
+    $('#scale-bar').hidden = VIEWS[k] === 'report';
     tabButtons.forEach(function (b, i) {
       var on = i === k;
       b.setAttribute('aria-selected', String(on));
@@ -879,6 +893,19 @@
       if (next >= 0) { e.preventDefault(); setView(VIEWS[next], true); }
     });
   });
+  function buildScaleBar() {
+    var seg = $('#scale-seg');
+    seg.replaceChildren();
+    SCALES.forEach(function (sc) {
+      var btn = h('button', { type: 'button', 'aria-pressed': String(sc.id === state.scale) }, seg);
+      h('span', null, btn, sc.name);
+      btn.addEventListener('click', function () { state.scale = sc.id; buildScaleBar(); refresh(); });
+    });
+    var cur = SCALES[scaleIdx(state.scale)];
+    var outN = state.blocks.filter(function (b) { return !inScale(b); }).length;
+    $('#scale-def').textContent = cur.def + (outN ? ' ' + outN + (outN === 1 ? ' capability is' : ' capabilities are') + ' left out at this scale.' : ' Every capability is included.');
+  }
+  buildScaleBar();
   (function buildLensBar() {
     var seg = $('#lens-seg');
     var opts = [{ id: null, name: 'All' }].concat(LENSES);
@@ -897,6 +924,7 @@
   $('#reset').addEventListener('click', function () {
     closeAll();
     state = JSON.parse(JSON.stringify(ORIGINAL));
+    buildScaleBar();
     buildTables();
     refresh();
   });

@@ -6,6 +6,10 @@
   Effort is a relative scale from 1 to 5 with no unit. Months and effort are
   planning assumptions, not measurements.
 
+  Each block can have a `scale`: the smallest client scale at which it is needed
+  ('dozens' or 'many'). Blocks without one are needed at every scale. The scale
+  control above the chart leaves out blocks that the chosen scale does not need.
+
   Each block has a `lens`: the main risk it reduces, using the four lenses below
   (d desirability, v viability, f feasibility, r responsibility). `lens2` is optional
   and names a second lens the block also contributes to.
@@ -23,6 +27,14 @@
 */
 window.ROADMAP = {
   months: 36,
+  // Scale: how many clients the organisation aims to serve. Each block can name the smallest
+  // scale at which it is needed (`scale`); blocks without one are needed at every scale.
+  scale: 'many',
+  scales: [
+    { id: 'few', name: 'About 5 clients', detail: 'About 5', def: 'A handful of named clients, each known personally. The provider sets up, migrates and supports each one directly, so it does not need self-service, partners or programmes.' },
+    { id: 'dozens', name: '10 to 50 clients', detail: '10 to 50', def: 'Enough clients that set-up, sales and support must be repeatable, but still sold and supported by the provider’s own people.' },
+    { id: 'many', name: '100 or more clients', detail: '100+', def: 'Too many clients to handle one at a time. Provisioning, import, support and selling need self-service and partners.' }
+  ],
   maturity: [
     { id: 'workable', name: 'Workable', by: 'ms1', def: 'The product works for one client and its users. Support, security and billing are in place, but much is still done by hand.' },
     { id: 'marketable', name: 'Marketable', by: 'ms2', def: 'New clients can be signed, set up and supported repeatedly without custom work, and the offering competes on the factors buyers check.' },
@@ -60,15 +72,15 @@ window.ROADMAP = {
       name: 'Configuration, domains and tenant lifecycle', short: 'Config, domains, lifecycle',
       note: 'Configuration of the core workflows is stored as data, not code, so each tenant can differ without a separate build. Tenants can use their own domain names, so the product appears at the client’s own address. Creating, suspending, moving and deleting a tenant are scripted operations that can be repeated.\n\nThe provider will set up many clients. Doing this by hand for each one would limit how many tenants it can support.',
       after: [] },
-    { id: 'p4', stream: 'platform', start: 12, end: 18, effort: 3, lens: 'f', lens2: 'v',
+    { id: 'p4', stream: 'platform', start: 12, end: 18, effort: 3, scale: 'dozens', lens: 'f', lens2: 'v',
       name: 'Provisioning API, usage metering and division reporting', short: 'Provisioning, metering, reporting',
       note: 'A provisioning API lets the provider, and a large client’s own IT team, create and manage tenants and divisions without manual work. Usage metering records what each tenant consumes, which supports billing and shows the cloud cost of serving each tenant. Division reporting gives a client with several divisions one view across all of them.\n\nThe provider needs these to bill and to know whether each tenant is profitable, and large clients need them to run the product across their organisation.',
       after: [] },
-    { id: 'p5', stream: 'platform', start: 18, end: 22, effort: 2, lens: 'f', lens2: 'd',
+    { id: 'p5', stream: 'platform', start: 18, end: 22, effort: 2, scale: 'dozens', lens: 'f', lens2: 'd',
       name: 'Deployment rings and per-tenant release visibility', short: 'Release rings, visibility',
       note: 'Releases are rolled out in stages, called rings, so a new version reaches a small group of tenants before the rest. Support staff can see which version and which changes each tenant has.\n\nWithout this, one faulty release reaches every client at once, and support cannot tell which tenants are affected.',
       after: [] },
-    { id: 'p6', stream: 'platform', start: 22, end: 30, effort: 3, lens: 'f', lens2: 'd',
+    { id: 'p6', stream: 'platform', start: 22, end: 30, effort: 3, scale: 'many', lens: 'f', lens2: 'd',
       name: 'Extension points and localisation', short: 'Extension points, localisation',
       note: 'Extension points let a client add behaviour of its own, such as a custom field or an integration with its other systems, without changing the shared product. Localisation covers language, date, number and currency formats, and translated content for new markets.\n\nBoth widen the set of clients and markets the product can serve without keeping a separate version for each.',
       after: [] },
@@ -90,7 +102,7 @@ window.ROADMAP = {
       name: 'Guided administration and client admin console', short: 'Guided admin, admin console',
       note: 'Administrators get guided setup that leads them through the settings in order and checks each value as it is entered. Clients get a first console for managing their users, divisions, branding and settings.\n\nThis is the first part of the product that a pilot client’s administrators use every day, so it has to work before milestone 1.',
       after: ['p2'] },
-    { id: 'e4', stream: 'experience', start: 12, end: 18, effort: 3, lens: 'd',
+    { id: 'e4', stream: 'experience', start: 12, end: 18, effort: 3, scale: 'dozens', lens: 'd',
       name: 'Tenant templates, brandable help and release notes', short: 'Templates, brandable help',
       note: 'Templates let a client set up a new division or team in a few steps with sensible defaults. Help content and release notes can show the client’s name and brand, and the client can edit them.\n\nA client’s staff and customers should see support content that matches the product they know, not the provider’s brand.',
       after: [] },
@@ -98,7 +110,7 @@ window.ROADMAP = {
       name: 'Accessibility conformance report', short: 'Accessibility report',
       note: 'A formal report on how well the product meets accessibility standards, written on the Voluntary Product Accessibility Template (VPAT). Public sector and large enterprise buyers often ask for it.\n\nCustomer branding and content changes can make an earlier report inaccurate, so the report is rechecked whenever the limits on theming change.',
       after: [] },
-    { id: 'e6', stream: 'experience', start: 24, end: 30, effort: 2, lens: 'd',
+    { id: 'e6', stream: 'experience', start: 24, end: 30, effort: 2, scale: 'dozens', lens: 'd',
       name: 'Client research agreements', short: 'Research agreements',
       note: 'Contract terms that give the provider structured access to clients’ staff and, where the client agrees, their customers for research, such as interviews and usage data.\n\nWithout these terms, the provider’s contact with the people who use the product depends on each client’s goodwill, and research stops at the administrators.',
       after: [] },
@@ -138,7 +150,7 @@ window.ROADMAP = {
       name: 'Pilot with one client', short: 'Pilot client live',
       note: 'One client runs the product with some of its own staff and, where relevant, its customers, under its own brand. The pilot tests multi-tenant operation, support and client branding under real use, and it measures the time from signing to first value.\n\nIts results decide whether further clients are signed at milestone 2.',
       after: ['p3', 't3'] },
-    { id: 'c4', stream: 'commercial', start: 18, end: 24, effort: 4, lens: 'v',
+    { id: 'c4', stream: 'commercial', start: 18, end: 24, effort: 4, scale: 'dozens', lens: 'v',
       name: 'Sales playbook and implementation method', short: 'Sales and implementation',
       note: 'The process and materials that let the provider sign and set up a second and third client without improvising: qualification criteria, a sales playbook, rules for who owns each account, and a standard implementation plan with clear steps and timings.\n\nWithout these, each new client is handled differently, and the cost of each sale stays high.',
       after: [] },
@@ -146,7 +158,7 @@ window.ROADMAP = {
       name: 'Demand evidence check before sales scale-up', short: 'Demand evidence check',
       note: 'A check, before any increase in sales spending, that clients are already asking for the product. The evidence is the number of clients that signed after trying the product, the share of new pipeline that started from product use rather than outbound selling, pilot results, and whether every deal commitment depends only on capabilities that have shipped.\n\nIf the evidence is weak, the implementation partner and marketplace work that follows is reduced or delayed. Sales growth is funded on demand that exists, not on a forecast.',
       after: ['c4'] },
-    { id: 'c5', stream: 'commercial', start: 26, end: 36, effort: 4, lens: 'v',
+    { id: 'c5', stream: 'commercial', start: 26, end: 36, effort: 4, scale: 'many', lens: 'v',
       name: 'Implementation partners and cloud marketplaces', short: 'Partners, marketplaces',
       note: 'Implementation partners, such as systems integrators and consultancies, set up and extend the product for clients the provider cannot serve directly. Marketplace listings let clients buy through the cloud platforms they already use.\n\nThese widen reach once demand is committed. They also add contract and support complexity, so they come last.',
       after: [] },
@@ -160,15 +172,15 @@ window.ROADMAP = {
       name: 'Pilot delivery and support', short: 'Pilot delivery, support',
       note: 'The provider delivers the pilot and supports it day to day, and records everything the client could not do without the provider.\n\nThat record sets the training, documentation and tools that other clients need to run the product themselves.',
       after: ['c2'] },
-    { id: 's3', stream: 'services', start: 18, end: 24, effort: 3, lens: 'v', lens2: 'f',
+    { id: 's3', stream: 'services', start: 18, end: 24, effort: 3, scale: 'dozens', lens: 'v', lens2: 'f',
       name: 'Administrator certification tied to escalation rights', short: 'Certification, escalation',
       note: 'Client staff earn a certification for a role, such as administrator or support lead. The certification decides who may escalate a problem to the provider.\n\nThis keeps the provider’s second-line support for problems that trained client staff cannot resolve.',
       after: [] },
-    { id: 's4', stream: 'services', start: 24, end: 30, effort: 3, lens: 'v', lens2: 'd',
+    { id: 's4', stream: 'services', start: 24, end: 30, effort: 3, scale: 'dozens', lens: 'v', lens2: 'd',
       name: 'Customer success with health data', short: 'Customer success',
       note: 'A customer success team uses adoption and health data about each client to act early, for example when usage falls or a division stops using the product. Clients can see the same data.\n\nRenewals and expansion depend on clients getting value, and the data shows where they are not.',
       after: [] },
-    { id: 's5', stream: 'services', start: 30, end: 36, effort: 2, lens: 'v',
+    { id: 's5', stream: 'services', start: 30, end: 36, effort: 2, scale: 'many', lens: 'v',
       name: 'Self-service support for smaller clients', short: 'Self-service support',
       note: 'Smaller clients are supported through self-service help, a community and implementation partners, not one by one by the provider.\n\nThe provider cannot support many small clients individually at a reasonable cost.',
       after: [] },
@@ -212,7 +224,7 @@ window.ROADMAP = {
       name: 'Scaling for the largest tenants', short: 'Large-tenant scaling',
       note: 'Automatic scaling, and testing at the size of the largest clients the provider expects to sign. This covers large numbers of users, projects and records in one tenant, and the screens that manage them.\n\nThe largest clients often bring the most revenue, so the platform must not set a ceiling on the deals the provider can win.',
       after: ['r2'] },
-    { id: 'r4', stream: 'scale', start: 26, end: 34, effort: 2, lens: 'd', lens2: 'f',
+    { id: 'r4', stream: 'scale', start: 26, end: 34, effort: 2, scale: 'dozens', lens: 'd', lens2: 'f',
       name: 'Guardrails and controls for large tenants', short: 'Large-tenant guardrails',
       note: 'Controls that let a large tenant restrict access, share approved settings and templates across teams, and prevent common errors. Administrators also get one view across all of their teams.\n\nLarge organisations buy control as much as features. Without it, their administrators cannot manage the product as it spreads across their teams.',
       after: ['r3'] },
@@ -222,7 +234,7 @@ window.ROADMAP = {
       name: 'Move the parent onto the multi-tenant product', short: 'Parent migration',
       note: 'The parent organisation moves from its own instance onto the multi-tenant product as a tenant, with its history, users and settings. Until it moves, the provider runs two versions of the product.\n\nMoving the parent also tests the tenant model and the migration tools on the user base that knows the product best.',
       after: ['p3'] },
-    { id: 'm2', stream: 'migration', start: 18, end: 24, effort: 2, lens: 'd', lens2: 'f',
+    { id: 'm2', stream: 'migration', start: 18, end: 24, effort: 2, scale: 'many', lens: 'd', lens2: 'f',
       name: 'Self-service import for new tenants', short: 'Self-service import',
       note: 'Tools that let a new tenant bring in its existing data, settings and history from other tools without help from the provider.\n\nThe cost and risk of moving is often what stops a client from switching. Self-service import lowers that cost for every new client.',
       after: ['m1'] },

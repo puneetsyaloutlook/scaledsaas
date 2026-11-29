@@ -30,9 +30,14 @@
       <h1 class="pd-h1">Scaling SaaS: readiness and capability roadmap</h1>
       <button type="button" id="theme" class="pd-btn pd-btn--tertiary icon-btn" aria-label="Colour theme: auto. Select to change."></button>
     </div>
-    <p class="pd-deck intro">An interactive roadmap of the capabilities involved in evolving an enterprise tool that other organisations buy. It shows each capability on a timeline by stream, with its effort, dependencies and the kind of risk it reduces, and the maturity the offering reaches at each milestone. Edit data lets you change the plan, and the Report tab sets out the evidence behind it.</p>
+    <p class="pd-deck intro">An interactive roadmap of the capabilities involved in evolving an enterprise tool that other organisations buy. It shows each capability on a timeline by stream, with its effort, dependencies and the kind of risk it reduces, and the maturity the offering reaches at each milestone. The client scale control shows what is needed for the number of clients the organisation aims to serve. Edit data lets you change the plan, and the Report tab sets out the evidence behind it.</p>
   </header>
 
+  <div class="scale-bar" id="scale-bar">
+    <span class="lens-label" id="scale-label">Client scale</span>
+    <div class="pd-seg" role="group" aria-labelledby="scale-label" id="scale-seg"></div>
+    <p class="scale-def" id="scale-def" aria-live="polite"></p>
+  </div>
   <div class="pd-tabs tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="view-chart" aria-selected="true" aria-controls="chart-view" tabindex="0">Roadmap</button>
     <button type="button" role="tab" id="view-table" aria-selected="false" aria-controls="table-view" tabindex="-1">Edit data</button>
@@ -839,7 +844,7 @@
 </ol>
 <p>The same strategy orders the work. Inference: capabilities that the target segment treats as table stakes come first, because they keep current clients and win the showcase client. Differentiating capabilities come later, and the balance shifts from keeping clients to winning new ones as the segment grows.</p>
 <h3 id="r-how-the-roadmap-is-built" class="pd-h2">How the roadmap is built</h3>
-<p>The roadmap turns the findings of this report into a plan with ten streams, 47 capabilities and three milestones over 36 months. This section explains each step, and which parts rest on evidence and which on judgement.</p>
+<p>The roadmap turns the findings of this report into a plan with ten streams, 47 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.</p>
 <h4 id="r-the-order-comes-from-dependencies-case-sequences-and-lead-times" class="pd-h3">The order comes from dependencies, case sequences and lead times</h4>
 <p>Three kinds of finding set the order. Platform dependencies come first: identity, audit, metering, branding and support all depend on the tenant model, so the tenant model starts the platform work. The case sequences set the commercial order: internal proof, then one close client, then wider sale only once demand exists. Lead times set the trust work: a SOC 2 Type 2 report needs an observation period of three to twelve months, so the audit work starts at milestone 1, when the pilot client goes live.</p>
 <p>Combining these gives six stages. Each stage ends at a point that can be checked.</p>
@@ -953,6 +958,36 @@
 <p>Each capability is a unit of work that a team can own and finish, taken from the stage lists and the report sections above. Its start and end months were set by placing it after the work it needs and before the milestone that needs it, within the stage it belongs to. The months assume a mid-sized provider that has made the decision to commercialise at month 0. They are not estimates from data.</p>
 <p>Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost. The values are this report's judgement of size and difficulty, guided by the difficulty ratings in the utilities table, and they are not measured. The effort chart adds up the effort of every capability in each month. On the current values, effort peaks between months 12 and 23, when the pilot, the first audits, platform scaling and the sales method run at the same time.</p>
 <p>Both the months and the effort can be changed in Edit data, and they should be changed to fit the provider's own situation.</p>
+<h4 id="r-client-scale-changes-what-needs-to-be-built" class="pd-h3">Client scale changes what needs to be built</h4>
+<p>Not every provider aims for hundreds of clients. A provider that plans to serve about five large clients earns less revenue, but it can leave out much of the work that exists only to handle volume. The roadmap therefore has a client scale control with three settings, and each capability records the smallest scale at which it is needed. The assignments are this report's judgement.</p>
+<div class="pd-table-wrap"><table class="pd-table">
+<thead>
+<tr>
+<th>Scale</th>
+<th>What it means</th>
+<th>Capabilities left out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>About 5 clients</td>
+<td>A handful of named clients, each known personally. The provider sets up, migrates and supports each one directly.</td>
+<td>Twelve: the provisioning API and metering, deployment rings, extension points and localisation, tenant templates and brandable help, client research agreements, the sales playbook, implementation partners and marketplaces, administrator certification, a customer success team, self-service support, large-tenant guardrails and self-service import</td>
+</tr>
+<tr>
+<td>10 to 50 clients</td>
+<td>Set-up, sales and support must be repeatable, but the provider's own people still sell and support the product.</td>
+<td>Four: extension points and localisation, implementation partners and marketplaces, self-service support and self-service import</td>
+</tr>
+<tr>
+<td>100 or more clients</td>
+<td>Too many clients to handle one at a time, so provisioning, import, support and selling need self-service and partners.</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>The work that stays at every scale is the work any outside client will check before it signs or relies on after: the tenant model, identity and audit, branding, accessibility conformance, contracts, security evidence and audits, reliability and recovery, the pilot, the operating model, viability governance and the AI foundations. Inference: a small number of large clients can make some of this work harder rather than easier. Large clients are more likely to ask for dedicated hosting, data residency and sector certifications, and the loss of one client has a larger effect on revenue, so concentration tracking and viability governance matter more.</p>
+<p>The control leaves the months of the remaining capabilities unchanged. At a smaller scale the remaining work may also be lighter or faster, and that is a planning judgement for Edit data.</p>
 <h4 id="r-dependencies-and-milestones-link-the-capabilities" class="pd-h3">Dependencies and milestones link the capabilities</h4>
 <p>Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit data shows a scheduling conflict when an edit breaks one of these links.</p>
 <h4 id="r-maturity-lenses-and-governance-sit-across-the-streams" class="pd-h3">Maturity, lenses and governance sit across the streams</h4>
@@ -993,6 +1028,10 @@
 <tr>
 <td>Lens tags</td>
 <td>Judgement, open to change in Edit data</td>
+</tr>
+<tr>
+<td>The scale at which each capability is needed</td>
+<td>Judgement</td>
 </tr>
 <tr>
 <td>Maturity levels and audiences</td>

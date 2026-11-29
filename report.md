@@ -453,7 +453,7 @@ The same strategy orders the work. Inference: capabilities that the target segme
 
 ## How the roadmap is built
 
-The roadmap turns the findings of this report into a plan with ten streams, 47 capabilities and three milestones over 36 months. This section explains each step, and which parts rest on evidence and which on judgement.
+The roadmap turns the findings of this report into a plan with ten streams, 47 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.
 
 ### The order comes from dependencies, case sequences and lead times
 
@@ -499,6 +499,20 @@ Effort is a relative scale from 1 to 5 with no unit. A higher number means more 
 
 Both the months and the effort can be changed in Edit data, and they should be changed to fit the provider's own situation.
 
+### Client scale changes what needs to be built
+
+Not every provider aims for hundreds of clients. A provider that plans to serve about five large clients earns less revenue, but it can leave out much of the work that exists only to handle volume. The roadmap therefore has a client scale control with three settings, and each capability records the smallest scale at which it is needed. The assignments are this report's judgement.
+
+| Scale | What it means | Capabilities left out |
+|---|---|---|
+| About 5 clients | A handful of named clients, each known personally. The provider sets up, migrates and supports each one directly. | Twelve: the provisioning API and metering, deployment rings, extension points and localisation, tenant templates and brandable help, client research agreements, the sales playbook, implementation partners and marketplaces, administrator certification, a customer success team, self-service support, large-tenant guardrails and self-service import |
+| 10 to 50 clients | Set-up, sales and support must be repeatable, but the provider's own people still sell and support the product. | Four: extension points and localisation, implementation partners and marketplaces, self-service support and self-service import |
+| 100 or more clients | Too many clients to handle one at a time, so provisioning, import, support and selling need self-service and partners. | None |
+
+The work that stays at every scale is the work any outside client will check before it signs or relies on after: the tenant model, identity and audit, branding, accessibility conformance, contracts, security evidence and audits, reliability and recovery, the pilot, the operating model, viability governance and the AI foundations. Inference: a small number of large clients can make some of this work harder rather than easier. Large clients are more likely to ask for dedicated hosting, data residency and sector certifications, and the loss of one client has a larger effect on revenue, so concentration tracking and viability governance matter more.
+
+The control leaves the months of the remaining capabilities unchanged. At a smaller scale the remaining work may also be lighter or faster, and that is a planning judgement for Edit data.
+
 ### Dependencies and milestones link the capabilities
 
 Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit data shows a scheduling conflict when an edit breaks one of these links.
@@ -518,6 +532,7 @@ Three elements apply to the roadmap as a whole rather than to one stream. The ma
 | Months and durations | Judgement |
 | Effort values | Judgement |
 | Lens tags | Judgement, open to change in Edit data |
+| The scale at which each capability is needed | Judgement |
 | Maturity levels and audiences | Practice framework |
 
 ## AI capabilities should reuse the same utilities in three stages

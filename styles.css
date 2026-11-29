@@ -48,6 +48,10 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .hatch-line { fill: var(--surface-card); opacity: 0.85; }
 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: none; }
 .block.second .vis { opacity: 0.55; }
+.scale-bar { display: flex; align-items: center; gap: var(--space-xs) var(--space-sm-md); flex-wrap: wrap; margin: 0 0 var(--space-md); }
+.scale-bar .pd-seg button { display: inline-flex; align-items: baseline; gap: var(--space-xs); }
+.seg-detail { color: var(--text-secondary); font-size: var(--text-xs); }
+.scale-def { flex-basis: 100%; margin: 0; color: var(--text-secondary); font-size: var(--text-sm); max-width: var(--layout-measure); }
 .lens-bar { display: flex; align-items: center; gap: var(--space-sm-md); flex-wrap: wrap; margin-bottom: var(--space-sm-md); }
 .lens-label { font-size: var(--text-sm); color: var(--text-secondary); font-weight: 600; }
 .lens-bar .pd-seg button { display: inline-flex; align-items: center; gap: var(--space-sm); }
