@@ -45,6 +45,10 @@
         <button type="button" class="pd-btn pd-btn--tertiary" id="open-about">How to read this</button>
       </div>
 
+      <div class="lens-bar">
+        <span class="lens-label" id="lens-label">Lens</span>
+        <div class="pd-seg" role="group" aria-labelledby="lens-label" id="lens-seg"></div>
+      </div>
       <div id="empty" class="pd-empty" hidden>
         <svg class="pd-icon pd-icon--lg" aria-hidden="true"><use href="#pd-i-info"/></svg>
         <h2 class="pd-h2">No capabilities are shown</h2>
@@ -60,7 +64,7 @@
 
       <article class="pd-card" id="columns-card">
         <h2 class="pd-h2">How much effort does each month need?</h2>
-        <p class="pd-caption chart-note">Total effort of every block that is active in the month. Select a month for the breakdown by stream.</p>
+        <p class="pd-caption chart-note">Total effort of every block that is active in the month, split by main lens. Select a month for the breakdown by stream.</p>
         <div class="scroll" tabindex="0" role="region" aria-label="Effort chart, scrolls sideways on narrow screens">
           <svg id="columns" role="group" aria-labelledby="columns-title"><title id="columns-title">Total effort per month</title></svg>
         </div>
@@ -71,7 +75,7 @@
       <div class="card-head">
         <div>
           <h2 class="pd-h2">Edit data</h2>
-          <p class="card-sub">Change the start, end and effort of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart, its timeline and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
+          <p class="card-sub">Change the start, end, effort and main lens of any block, or the month of a milestone. Untick a block to take it off the chart if the team decides it is not needed. The chart, its timeline and the checks update at once. Changes last until you reload the page. To keep them, copy the values from the JSON at the end of this page into <code>data.js</code>.</p>
         </div>
         <div class="card-actions">
           <button type="button" id="checks-pill" class="pd-btn pd-btn--secondary" aria-label="Logic checks"></button>
@@ -95,6 +99,7 @@
               <th scope="col">Start (month)</th>
               <th scope="col">End (month)</th>
               <th scope="col">Effort (1 to 5)</th>
+              <th scope="col">Main lens</th>
               <th scope="col">Needs first</th>
               <th scope="col">What it covers</th>
             </tr>

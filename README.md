@@ -12,7 +12,7 @@ The months and effort levels are draft assumptions. The research found no data o
 | `tokens.css` | Design tokens from the design system "Design system - default", with light and dark values |
 | `bundle.css` | Design system components (`pd-` classes), copied unchanged |
 | `styles.css` | Page layout and chart styles, using tokens only |
-| `data.js` | Streams, blocks, effort and milestones |
+| `data.js` | Streams, blocks, effort, lenses and milestones |
 | `report.md` | The research report shown in the Report tab |
 | `build_report.py` | Converts `report.md` to HTML and writes it into `index.html`. Run `python3 build_report.py` after editing the report (needs the `markdown` package) |
 | `app.js` | Chart drawing, tooltips, detail layers, the Edit data view and logic checks |

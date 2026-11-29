@@ -50,6 +50,15 @@
   function blockById(id) { return state.blocks.filter(function (b) { return b.id === id; })[0]; }
   function streamIndex(id) { for (var i = 0; i < state.streams.length; i++) { if (state.streams[i].id === id) { return i; } } return -1; }
   function streamName(id) { return state.streams[streamIndex(id)].name; }
+  var LENSES = (window.ROADMAP.lenses || []);
+  function lensName(id) { for (var i = 0; i < LENSES.length; i++) { if (LENSES[i].id === id) { return LENSES[i].name; } } return ''; }
+  function lensText(b) { return lensName(b.lens) + (b.lens2 ? ', also ' + lensName(b.lens2).toLowerCase() : ''); }
+  var lensFocus = null;
+  function hatch(defs, id) {
+    var pat = el('pattern', { id: id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('rect', { 'class': 'hatch-bg', x: 0, y: 0, width: 6, height: 6 }, pat);
+    el('rect', { 'class': 'hatch-line', x: 0, y: 0, width: 2, height: 6 }, pat);
+  }
   function names(ids) { return ids.map(function (i) { var b = blockById(i); return b ? b.name : i; }); }
   function shown(b) { return !!b && !b.hidden; }
   function shownBlocks() { return state.blocks.filter(shown); }
@@ -170,7 +179,12 @@
   function highlight(id) {
     var set = id ? related(id) : null;
     document.querySelectorAll('#ribbon .block').forEach(function (g) {
-      g.classList.toggle('dim', !!set && !set[g.getAttribute('data-id')]);
+      var bid = g.getAttribute('data-id');
+      var b = blockById(bid);
+      var lensOff = !set && !!lensFocus && b.lens !== lensFocus && b.lens2 !== lensFocus;
+      var lensSecond = !set && !!lensFocus && b.lens !== lensFocus && b.lens2 === lensFocus;
+      g.classList.toggle('dim', (!!set && !set[bid]) || lensOff);
+      g.classList.toggle('second', lensSecond);
     });
     document.querySelectorAll('#ribbon .dep').forEach(function (p) {
       var on = !!id && (p.getAttribute('data-from') === id || p.getAttribute('data-to') === id);
@@ -216,6 +230,7 @@
     el('title', { id: 'ribbon-title' }, svg, 'Ribbon roadmap with ' + L.length + ' streams over ' + axis + ' months');
 
     var defs = el('defs', null, svg);
+    hatch(defs, 'hatch-r');
     var mk = el('marker', { id: 'arrow', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
     el('path', { d: 'M0,0 L8,4 L0,8 z', 'class': 'dep-arrow' }, mk);
 
@@ -276,8 +291,8 @@
       pos[b.id] = { x0: X(b.start), x1: X(b.end), cy: cy };
 
       var g = el('g', { 'class': 'block', 'data-id': b.id, tabindex: 0, role: 'button',
-        'aria-label': b.name + '. ' + streamName(b.stream) + '. Months ' + b.start + ' to ' + b.end + '. Effort ' + b.effort + ' of 5. Open details.' }, blocksLayer);
-      el('rect', { 'class': 'vis', x: x, y: cy - th / 2, width: w, height: th, rx: 2 }, g);
+        'aria-label': b.name + '. ' + streamName(b.stream) + '. Lens: ' + lensText(b) + '. Months ' + b.start + ' to ' + b.end + '. Effort ' + b.effort + ' of 5. Open details.' }, blocksLayer);
+      el('rect', { 'class': 'vis lens-' + b.lens, x: x, y: cy - th / 2, width: w, height: th, rx: 2 }, g);
       el('rect', { 'class': 'hit', x: x, y: y0 + 4, width: w, height: LANE_H - 8 }, g);
 
       onActivate(g, function () { hideTip(); openBlock(b.id); });
@@ -285,7 +300,7 @@
       g.addEventListener('pointerleave', function () { highlight(null); });
       g.addEventListener('focus', function () { highlight(b.id); });
       g.addEventListener('blur', function () { highlight(null); });
-      wireTip(g, function () { tipLines(b.name, 'Months ' + b.start + ' to ' + b.end + ', effort ' + b.effort + ' of 5', 'Select for details'); });
+      wireTip(g, function () { tipLines(b.name, lensText(b), 'Months ' + b.start + ' to ' + b.end + ', effort ' + b.effort + ' of 5', 'Select for details'); });
     });
 
     // Dependencies (hidden unless switched on or a block is highlighted)
@@ -312,11 +327,18 @@
         shownIn(s.id).forEach(function (b) { if (b.start <= m && m < b.end) { sum += b.effort; } });
         return sum;
       });
-      rows.push({ m: m, per: perStream, total: perStream.reduce(function (a, c) { return a + c; }, 0) });
+      var perLens = {};
+      LENSES.forEach(function (l) { perLens[l.id] = 0; });
+      shownBlocks().forEach(function (b) { if (b.start <= m && m < b.end) { perLens[b.lens] = (perLens[b.lens] || 0) + b.effort; } });
+      rows.push({ m: m, per: perStream, lens: perLens, total: perStream.reduce(function (a, c) { return a + c; }, 0) });
     }
     return rows;
   }
 
+  function lensSummary(r) {
+    return LENSES.filter(function (l) { return r.lens[l.id] > 0; })
+      .map(function (l) { return l.name + ' ' + r.lens[l.id]; }).join(', ');
+  }
   function drawColumns() {
     var svg = $('#columns');
     svg.replaceChildren();
@@ -332,7 +354,8 @@
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
-    el('title', { id: 'columns-title' }, svg, 'Total effort per month');
+    el('title', { id: 'columns-title' }, svg, 'Effort per month, stacked by lens');
+    hatch(el('defs', null, svg), 'hatch-r-col');
 
     var v, m;
     el('rect', { 'class': 'plot', x: X(0), y: PLOT_TOP, width: axis * MW, height: PLOT_H }, svg);
@@ -353,16 +376,21 @@
 
     rows.forEach(function (r) {
       var g = el('g', { 'class': 'col', tabindex: 0, role: 'button',
-        'aria-label': 'Months ' + r.m + ' to ' + (r.m + 1) + ': total effort ' + r.total + '. Open breakdown.' }, svg);
+        'aria-label': 'Months ' + r.m + ' to ' + (r.m + 1) + ': total effort ' + r.total + '. ' + lensSummary(r) + '. Open breakdown.' }, svg);
       if (r.total > 0) {
         var x = X(r.m) + (MW - cw) / 2;
-        var hh = r.total * unit - 1;
-        var yTop = bottom - hh;
-        el('rect', { 'class': 'vis', x: x, y: yTop, width: cw, height: hh, rx: 2 }, g);
+        var yBase = bottom;
+        LENSES.forEach(function (l) {
+          var v = r.lens[l.id];
+          if (!v) { return; }
+          var hh = v * unit;
+          el('rect', { 'class': 'vis lens-' + l.id + ' col-seg', x: x, y: yBase - hh + 1, width: cw, height: Math.max(1, hh - 2), rx: 2 }, g);
+          yBase -= hh;
+        });
       }
       el('rect', { 'class': 'hit', x: X(r.m), y: PLOT_TOP, width: MW, height: PLOT_H }, g);
       onActivate(g, function () { hideTip(); openMonth(r.m); });
-      wireTip(g, function () { tipLines('Months ' + r.m + ' to ' + (r.m + 1), 'Total effort ' + r.total, 'Select for the breakdown'); });
+      wireTip(g, function () { tipLines('Months ' + r.m + ' to ' + (r.m + 1), 'Total effort ' + r.total, lensSummary(r), 'Select for the breakdown'); });
     });
   }
 
@@ -444,6 +472,9 @@
         h('span', { 'class': 'muted' }, facts, '(' + (b.end - b.start) + ' months)');
         pips(facts, b.effort);
         h('span', { 'class': 'muted' }, facts, 'Effort ' + b.effort + ' of 5');
+        var lf = h('div', { 'class': 'facts' }, body);
+        var sw = h('span', { 'class': 'sw lens-' + b.lens, 'aria-hidden': 'true' }, lf);
+        h('span', null, lf, 'Lens: ' + lensText(b));
 
         var what = section(body, 'What it is and why it is needed');
         b.note.split('\n\n').forEach(function (para) { h('p', { 'class': 'lead' }, what, para); });
@@ -525,6 +556,7 @@
       build: function (body) {
         var facts = h('div', { 'class': 'facts' }, body);
         h('span', { 'class': 'tv' }, facts, 'Total effort ' + row.total);
+        if (row.total) { h('span', { 'class': 'muted' }, facts, lensSummary(row)); }
         state.streams.forEach(function (s, i) {
           if (row.per[i] <= 0) { return; }
           var sec = section(body, s.name + ': ' + row.per[i]);
@@ -545,9 +577,11 @@
           'Each row is a stream. A stream starts when its first block starts.',
           'Thickness is relative effort, from 1 (thin) to 5 (thick).',
           'Diamonds are milestones. Milestones 1 and 2 are conditions on progress. Milestone 3 is a trigger set by committed demand, so its month moves with the market.',
-          'The lower chart adds up the effort of every active block in each month. Select a month to see the breakdown by stream.',
+          'Colour shows each block’s main lens, the kind of risk it reduces. Responsibility is also striped, so it can be told apart without colour. Choose a lens above the chart to highlight its blocks; blocks where it is the second lens show lighter.',
+          'The lower chart adds up the effort of every active block in each month, split by lens. Select a month to see the breakdown by stream.',
           'A dependency means a block cannot start until another has ended. Hover or focus a block to see its links, or switch all of them on.'
         ]);
+        bullets(section(body, 'Lenses'), LENSES.map(function (l) { return l.name + ': ' + l.def; }));
         bullets(section(body, 'Terms'), [
           'Provider: the organisation that owns the tool and sells it.',
           'Partner: an organisation that resells the product under its own brand.',
@@ -622,7 +656,7 @@
     msRefs = [];
     state.streams.forEach(function (s) {
       var hr = h('tr', { 'class': 'stream-row' }, tb);
-      var th = h('th', { colspan: 6, scope: 'colgroup' }, hr);
+      var th = h('th', { colspan: 7, scope: 'colgroup' }, hr);
       var wrap = h('div', { 'class': 'sr-row' }, th);
       var btn = h('button', { type: 'button', 'class': 'sr-toggle', 'aria-expanded': 'true' }, wrap);
       chevron(btn);
@@ -651,6 +685,12 @@
         h('td', null, tr).appendChild(numInput(b.start, 0, CAP - 1, b.name + ' start month', function (v) { b.start = v; refresh(); }));
         h('td', null, tr).appendChild(numInput(b.end, 1, CAP, b.name + ' end month', function (v) { b.end = v; refresh(); }));
         h('td', null, tr).appendChild(numInput(b.effort, 1, 5, b.name + ' effort', function (v) { b.effort = Math.max(1, Math.min(5, v)); refresh(); }));
+        var sel = h('select', { 'class': 'pd-input lens-select', 'aria-label': b.name + ' main lens' }, h('td', null, tr));
+        LENSES.forEach(function (l) {
+          var o = h('option', { value: l.id }, sel, l.name);
+          if (l.id === b.lens) { o.selected = true; }
+        });
+        sel.addEventListener('change', function () { b.lens = sel.value; if (b.lens2 === b.lens) { b.lens2 = null; } refresh(); });
         h('td', null, tr, (b.after && b.after.length) ? names(b.after).join('; ') : 'None');
         h('td', { 'class': 'note' }, tr, b.note.replace(/\n\n/g, ' '));
         rowRefs[b.id] = { tr: tr, box: cb, hint: hint };
@@ -720,7 +760,7 @@
       ? (res.count ? 'All ' + res.count + ' checks pass' : 'No checks to run')
       : res.problems.length + (res.problems.length === 1 ? ' check fails' : ' checks fail'));
     var out = {
-      blocks: state.blocks.map(function (b) { return { id: b.id, start: b.start, end: b.end, effort: b.effort, hidden: !!b.hidden }; }),
+      blocks: state.blocks.map(function (b) { return { id: b.id, start: b.start, end: b.end, effort: b.effort, lens: b.lens, hidden: !!b.hidden }; }),
       milestones: state.milestones.map(function (m) { return { id: m.id, month: m.month }; })
     };
     $('#json').value = JSON.stringify(out, null, 2);
@@ -735,6 +775,7 @@
     $('#columns-card').hidden = !any;
     if (any) {
       drawRibbon();
+      highlight(null);
       drawColumns();
     }
     renderChecks();
@@ -769,6 +810,20 @@
       if (next >= 0) { e.preventDefault(); setView(VIEWS[next], true); }
     });
   });
+  (function buildLensBar() {
+    var seg = $('#lens-seg');
+    var opts = [{ id: null, name: 'All' }].concat(LENSES);
+    opts.forEach(function (l) {
+      var btn = h('button', { type: 'button', 'aria-pressed': String(l.id === lensFocus) }, seg);
+      if (l.id) { h('span', { 'class': 'sw lens-' + l.id, 'aria-hidden': 'true' }, btn); }
+      h('span', null, btn, l.name);
+      btn.addEventListener('click', function () {
+        lensFocus = l.id;
+        seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
+        highlight(null);
+      });
+    });
+  })();
   $('#show-deps').addEventListener('change', function () { $('#ribbon').classList.toggle('nodeps', !this.checked); });
   $('#reset').addEventListener('click', function () {
     closeAll();
