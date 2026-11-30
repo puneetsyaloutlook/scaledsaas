@@ -137,11 +137,11 @@ The table below compares the utilities on shared attributes. The difficulty rati
 | Entitlements and plans | Absent | Explicit plan and entitlement model, separate from feature flags | Medium | Before first sale |
 | Audit logging | System logs | Tenant identifier, actor (including provider staff acting on behalf), immutability, tenant-visible export | Medium | Before first sale |
 | Usage metering | Absent | High-accuracy per-tenant and per-division counts for billing and cost per tenant | Medium to high | With first clients, earlier if pricing is usage-based |
-| Notifications | Fixed templates and sender | Per-tenant templates, sender domains, branding and language | Medium | Before first sale |
+| Notifications | Fixed templates and sender | Per-tenant templates, sender domains, branding and language | Medium | With first clients; the provider handles the pilot's by hand |
 | Workflow configuration and personalisation | Processes hard-coded | Metadata-driven workflow rules and settings inherited from client to division | High | Core workflows before first sale; extension points with first clients |
 | Localisation | One language, time zone and currency | Externalised strings and locale formats | Medium to high | When a client operates in a new language or region |
 | Search and reporting | System-wide indexes and dashboards | Tenant-partitioned, permission-filtered indexes; roll-ups across a client's divisions | Medium to high | Tenant filtering before first sale; division roll-ups with first clients |
-| Import and export | Bulk scripts run by the build team | Self-service import for onboarding and export for offboarding | Medium | Before first sale |
+| Import and export | Bulk scripts run by the build team | Self-service import for onboarding and export for offboarding | Medium | With first clients; the provider imports the pilot's data |
 | Integration | Point-to-point connections built for the parent's own systems | Tenant-aware APIs, webhooks and connectors, so each client can link the product to its own systems with its own credentials | Medium to high | APIs and webhooks before first sale; connectors with first clients |
 | Content management | Files and templates stored with no tenant boundary | Documents, templates and other content stored per tenant, with versions, permissions, retention and supply to the parts of the product that use them | Medium | Before first sale |
 | Usage analytics | Usage logs read by the build team | Analytics on how each tenant uses the product, shown to client administrators and used by the provider for client success and product decisions | Medium | With first clients |
@@ -461,7 +461,7 @@ The levels are separate from the four lenses (desirability, viability, feasibili
 
 **Readiness factors are what enterprise buyers check.** A practical list covers pricing; governance, risk and compliance; compute and storage scalability and performance; service levels; reliability; identity and access management; migration; configuration management; guardrails for large teams; visibility and controls across tenants; usability at scale; and upgrades. Each factor needs a target for each maturity level. Most factors match capabilities in the platform, trust, operating model and experience streams. Three factors usually get less attention than they need, so the roadmap gives them their own streams.
 
-- **Scale and reliability:** limits per tenant and a performance baseline before the pilot, reliability targets and tested recovery before more clients sign, scaling for the largest tenants, and guardrails for large tenants.
+- **Platform operations:** scripted tenant setup and custom domains, and limits per tenant with a performance baseline, before the pilot; reliability targets and tested recovery before more clients sign; then staged releases, scaling for the largest tenants, and dedicated hosting and data residency regions. Guardrails for large tenants are built as a shared utility.
 - **Migration:** moving the parent organisation onto the multi-tenant product as its first tenant, then self-service import for new tenants. Inference: until the parent moves, the provider runs two versions of the product, and the move is the most realistic test of the tenant model.
 
 **Target audiences are nested.** The audience strategy names three groups, each inside the one before.
@@ -474,20 +474,20 @@ The same strategy orders the work. Inference: capabilities that the target segme
 
 ## How the roadmap is built
 
-The roadmap turns the findings of this report into a plan with ten streams, 47 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.
+The roadmap turns the findings of this report into a plan with ten streams, 49 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.
 
 ### The order comes from dependencies, case sequences and lead times
 
-Three kinds of finding set the order. Platform dependencies come first: identity, audit, metering, branding and support all depend on the tenant model, so the tenant model starts the platform work. The case sequences set the commercial order: internal proof, then one close client, then wider sale only once demand exists. Lead times set the trust work: a SOC 2 Type 2 report needs an observation period of three to twelve months, so the audit work starts at milestone 1, when the pilot client goes live.
+Three kinds of finding set the order. Platform dependencies come first: identity, audit, metering, branding and support all depend on the tenant model, so tenancy is the first shared utility and starts the platform work. The case sequences set the commercial order: internal proof, then one close client, then wider sale only once demand exists. Lead times set the trust work: a SOC 2 Type 2 report needs an observation period of three to twelve months, so the audit work starts at milestone 1, when the pilot client goes live.
 
 Combining these gives six stages. Each stage ends at a point that can be checked.
 
 | Stage | What it covers | Where it ends on the roadmap |
 |---|---|---|
 | 1. Decide and structure | The differentiation test, the structure and funding decision, IP ownership, market-facing leads, and viability signals with thresholds and decision rights | Month 4, before most build work starts |
-| 2. Prepare for the first outside client | The tenant model, identity and audit, configuration and domains, guided administration, client terms, security evidence, profiles and pricing, support split, tenant limits | Milestone 1 (month 12): pilot client live. The offering is workable |
+| 2. Prepare for the first outside client | The tenant model, identity and audit, configuration, APIs and content, tenant setup and domains, guided administration, client terms, security evidence, profiles and pricing, support split, tenant limits | Milestone 1 (month 12): pilot client live. The offering is workable |
 | 3. Run a pilot with one showcase client | The pilot itself, with the provider delivering and supporting it | Milestone 2 (month 18) |
-| 4. Sign the first several clients | Provisioning and metering, templates and brandable help, SOC 2 or ISO 27001, reliability and recovery, moving the parent onto the product, the sales playbook | Milestone 2 (month 18): next clients can sign. The offering is marketable |
+| 4. Sign the first several clients | Notifications, search, and import and export, provisioning, metering and usage analytics, templates and brandable help, SOC 2 or ISO 27001, reliability and recovery, moving the parent onto the product, the sales playbook | Milestone 2 (month 18): next clients can sign. The offering is marketable |
 | 5. Scale after a demand evidence check | The demand check, then implementation partners, marketplaces, self-service support, localisation and extension points | Milestone 3 (month 26): demand committed |
 | 6. Add capabilities only when demand is committed | Government and sector certifications, dedicated hosting and data residency regions | After milestone 3. The offering is delightful by month 36 |
 
@@ -499,18 +499,18 @@ The stages say when work happens. The streams say who does it. Each stream match
 
 | Stream | What it covers | Report sections it draws on |
 |---|---|---|
-| Product platform | The tenant model, identity, configuration, metering, releases, extension and hosting | Tenant model; shared utilities; configuration and releases |
+| Shared utilities | Tenancy, identity and audit, configuration, APIs and content, notifications and search, metering and analytics, extension, and controls for large tenants | Tenant model; shared utilities |
+| Platform operations | Tenant setup and domains, limits, reliability and recovery, staged releases, large-tenant scaling, and hosting | Configuration and releases; practice framework (readiness factors) |
 | Experience design | Research, branding, administration, templates and accessibility | Personas and branding |
 | Trust, legal and compliance | IP, contracts, security evidence and certifications | Trust evidence and contracts |
 | Commercial and go-to-market | Profiles and pricing, the pilot, the sales method, the demand check and partners | Client and route to market; enterprise sales cases |
 | Services and delivery | Implementation, support, certification and client success | Services |
 | Operating model and organisation | Structure, roles, operations and finance | Operating model |
-| Scale and reliability | Limits, recovery, large tenants and guardrails | Practice framework (readiness factors) |
 | Migration and onboarding | Moving the parent onto the product, and self-service import | Practice framework (readiness factors) |
 | Viability governance | Signals, thresholds, decision rights and the quarterly review | Viability signals; enterprise sales cases |
 | AI capability | A foundations check and three stages of AI features | AI capabilities |
 
-The first six streams follow the capability areas in the research. Scale and reliability and Migration and onboarding were added from the readiness factors, because those factors had no home in the other streams. Viability governance was added from the enterprise sales cases.
+The research's capability areas give the first seven streams. Its platform area is split in two. Shared utilities are the services every feature calls, and tenancy is the first of them because the others depend on it. Platform operations is the work of running one product for many tenants, and it also takes the scale and reliability work from the readiness factors. Migration and onboarding was added from the readiness factors, because migration had no home in the other streams. Viability governance was added from the enterprise sales cases.
 
 ### Capabilities, months and effort are planning judgements
 
@@ -538,9 +538,9 @@ On these values the plan takes 30 months at about 5 clients and 32 months at 10 
 
 ### Dependencies and milestones link the capabilities
 
-Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and cost allocation. Edit inputs shows a scheduling conflict when an edit breaks one of these links.
+Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, tenant setup, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases notifications, search, and import and export, provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and the revenue recognition and tax review. Work in other streams that uses a shared utility waits for that utility. For example, the SOC 2 or ISO 27001 audit waits for audit logging, cost allocation and client success wait for metering and usage analytics, and self-service import for new tenants waits for import and export. Edit inputs shows a scheduling conflict when an edit breaks one of these links.
 
-### Maturity, lenses and governance sit across the streams
+### Maturity, lenses and governance apply across the streams
 
 Three elements apply to the roadmap as a whole rather than to one stream. The maturity levels mark when the whole offering is workable, marketable and delightful, and the first two are tied to milestones. The lenses tag each capability with the main kind of risk it reduces: desirability, viability, feasibility or responsibility. The lens tags show, for example, that first-year work mostly reduces viability and feasibility risk, and that desirability is tested mainly through research and the pilot. The viability governance stream runs for the whole timeline. Its quarterly review can slow, change or stop any stream.
 
