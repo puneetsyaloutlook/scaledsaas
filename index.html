@@ -257,129 +257,95 @@
 <h3 id="r-shared-utilities-apply-the-tenant-model-to-every-function" class="pd-h2">Shared utilities apply the tenant model to every function</h3>
 <p>The shared utilities are the services every feature calls: tenancy, identity, permissions, entitlements, audit, workflow configuration and personalisation, integration, content management, notifications, search and reporting, import and export, provisioning, metering, usage analytics, localisation and extension points. Each one has to become tenant-aware, and aware of divisions and user groups inside a tenant where clients use them. Identity is the best documented. Azure says federation "enables tenants to manage the life cycle and security policies of their users independently of your solution", that one tenant may need local, social and federated identities at once, and that the provider must "prevent federation misconfigurations from granting access to unintended tenants" (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). Tokens should include the tenant identifier as a claim, associations should use immutable identifiers, and service-to-service credentials must be scoped to one tenant (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). The System for Cross-domain Identity Management (SCIM 2.0, RFC 7644) is the standard protocol for automated user and group provisioning (<a href="https://www.rfc-editor.org/rfc/rfc7644" target="_blank" rel="noopener">RFC 7644</a>).</p>
 <p>Azure gives one rule that shapes the commercial model directly: <strong>"Model entitlement scope explicitly. Don't infer tenant entitlements from a user's role, and don't use feature flags as a permanent licensing system"</strong> (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). Feature flags remain the mechanism for releasing functionality to a subset of tenants (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/updates" target="_blank" rel="noopener">Azure updates</a>). For metering, Azure says sampling telemetry tools are unsuitable for billing and that a high-accuracy store is needed. It describes approaches that range from counting key transactions (cheap, one point of instrumentation) to per-request metrics (costly at volume) (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/measure-consumption" target="_blank" rel="noopener">Azure measure consumption</a>).</p>
-<p>The table below describes each shared utility: its usual state in an internal tool, what SaaS with client branding needs, how hard the change is, and when it is needed. Tenancy comes first because the other utilities depend on it. The difficulty ratings and timings are inference from the design guidance, not measured.</p>
+<p>The table below describes what each shared utility does, and how difficult it is to change from a version that serves one organisation into one that serves many tenants. Tenancy comes first because the other utilities depend on it. The difficulty ratings are inference from the design guidance, not measured.</p>
 <div class="pd-table-wrap"><table class="pd-table">
 <thead>
 <tr>
 <th>Utility</th>
-<th>Typical internal state (inference)</th>
-<th>What SaaS with client branding needs</th>
+<th>What it does</th>
 <th>Difficulty (inference)</th>
-<th>When it is needed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Tenancy and isolation</td>
-<td>One organisation, so no tenant boundary</td>
-<td>A tenant key on every record, queue, search index and log, one layer that applies the tenant filter to every request, and divisions inside a tenant</td>
+<td>Keeps each client's data and activity separate from every other client's, and lets a client divide its tenant into divisions</td>
 <td>High</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Identity and single sign-on (SSO)</td>
-<td>Trusts one corporate identity provider (IdP)</td>
-<td>Per-tenant federation through SAML (Security Assertion Markup Language) or OIDC (OpenID Connect), several IdPs per tenant, tenant claim in tokens</td>
+<td>Signs people in through their own organisation's identity provider, and identifies which tenant each session belongs to</td>
 <td>High</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Roles and permissions</td>
-<td>Roles mirror the owner's structure</td>
-<td>Tenant-scoped configurable roles, separate roles for client staff and customers, and provider support roles with consented, time-bound delegated access</td>
+<td>Controls what each person can see and do within their tenant, including time-limited access for provider support staff that the client has agreed to</td>
 <td>High</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Entitlements and plans</td>
-<td>Absent</td>
-<td>Explicit plan and entitlement model, separate from feature flags</td>
+<td>Records what each tenant has bought, separately from the feature flags that control releases</td>
 <td>Medium</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Audit logging</td>
-<td>System logs</td>
-<td>Tenant identifier, actor (including provider staff acting on behalf), immutability, tenant-visible export</td>
+<td>Records who did what and in which tenant, including actions provider staff take for a client, in a log the client can export</td>
 <td>Medium</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Workflow configuration and personalisation</td>
-<td>Processes hard-coded</td>
-<td>Metadata-driven workflow rules and settings inherited from client to division</td>
+<td>Lets each client set up its workflows and rules as data, passes settings from the client to its divisions, and lets client staff set personal preferences</td>
 <td>High</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Integration</td>
-<td>Point-to-point connections built for the parent's own systems</td>
-<td>Tenant-aware APIs, webhooks and connectors, so each client can link the product to its own systems with its own credentials</td>
+<td>Connects the product to each client's other systems through APIs, webhooks and connectors that use the client's own credentials</td>
 <td>Medium to high</td>
-<td>APIs and webhooks before first sale; connectors with first clients</td>
 </tr>
 <tr>
 <td>Content management</td>
-<td>Files and templates stored with no tenant boundary</td>
-<td>Documents, templates and other content stored per tenant, with versions, permissions, retention and supply to the parts of the product that use them</td>
+<td>Stores each tenant's documents, templates and other content, with versions, permissions and retention</td>
 <td>Medium</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Notifications</td>
-<td>Fixed templates and sender</td>
-<td>Per-tenant templates, sender domains, branding and language</td>
+<td>Sends messages using each tenant's templates, sender address, branding and language</td>
 <td>Medium</td>
-<td>With first clients; the provider handles the pilot's by hand</td>
 </tr>
 <tr>
 <td>Search and reporting</td>
-<td>System-wide indexes and dashboards</td>
-<td>Tenant-partitioned, permission-filtered indexes; roll-ups across a client's divisions</td>
+<td>Finds and reports on records within what each person may see, and adds figures up across a client's divisions</td>
 <td>Medium to high</td>
-<td>Tenant filtering before first sale; division roll-ups with first clients</td>
 </tr>
 <tr>
 <td>Import and export</td>
-<td>Bulk scripts run by the build team</td>
-<td>Self-service import for onboarding and export for offboarding</td>
+<td>Lets a client bring its data in when it starts and take all of it out when it leaves</td>
 <td>Medium</td>
-<td>With first clients; the provider imports the pilot's data</td>
 </tr>
 <tr>
 <td>Provisioning</td>
-<td>Human resources feed or manual admin</td>
-<td>SCIM endpoints and a provisioning API to create tenants, divisions, users, branding and entitlements</td>
+<td>Creates and manages tenants, divisions, users and entitlements, through a console and an API</td>
 <td>Medium</td>
-<td>Before first sale (manual admin console); API with first clients</td>
 </tr>
 <tr>
 <td>Usage metering</td>
-<td>Absent</td>
-<td>High-accuracy per-tenant and per-division counts for billing and cost per tenant</td>
+<td>Counts what each tenant and division uses, for billing and to show the cost of serving each tenant</td>
 <td>Medium to high</td>
-<td>With first clients, earlier if pricing is usage-based</td>
 </tr>
 <tr>
 <td>Usage analytics</td>
-<td>Usage logs read by the build team</td>
-<td>Analytics on how each tenant uses the product, shown to client administrators and used by the provider for client success and product decisions</td>
+<td>Shows how each tenant uses the product, to client administrators and to the provider</td>
 <td>Medium</td>
-<td>With first clients</td>
 </tr>
 <tr>
 <td>Localisation</td>
-<td>One language, time zone and currency</td>
-<td>Externalised strings and locale formats</td>
+<td>Presents the product in each client's languages and its date, number and currency formats</td>
 <td>Medium to high</td>
-<td>When a client operates in a new language or region</td>
 </tr>
 <tr>
 <td>Extension points</td>
-<td>Changes made directly in the shared code</td>
-<td>Custom fields, hooks and behaviour that a client can add without changing the shared product</td>
+<td>Lets a client add its own fields and behaviour without changing the shared product</td>
 <td>High</td>
-<td>At the largest scale, after milestone 2</td>
 </tr>
 </tbody>
 </table></div>
@@ -388,45 +354,35 @@
 <thead>
 <tr>
 <th>Administrative utility</th>
-<th>Typical internal state (inference)</th>
-<th>What SaaS with client branding needs</th>
+<th>What it does</th>
 <th>Difficulty (inference)</th>
-<th>When it is needed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Branding customisation</td>
-<td>The parent's brand built into the interface</td>
-<td>Logo, colours, fonts and domain set for each tenant through limited options that keep text readable and still work after upgrades</td>
+<td>Applies each client's logo, colours, fonts and domain, within limits that keep text readable and still work after upgrades</td>
 <td>Medium</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Guided administration and client admin console</td>
-<td>Settings changed by the build team or in configuration files</td>
-<td>Guided setup that checks each value as it is entered, and a console where client administrators manage users, divisions, branding and settings</td>
+<td>Leads client administrators through setup, checks each value as it is entered, and gives them one place to manage users, divisions, branding and settings</td>
 <td>High</td>
-<td>Before first sale</td>
 </tr>
 <tr>
 <td>Tenant templates, brandable help and release notes</td>
-<td>One set of help pages and release notes, written for the parent</td>
-<td>Templates for setting up a new division, and help and release notes that show the client's brand and that the client can edit</td>
+<td>Lets a client set up a new division from a template, and shows help and release notes in the client's brand</td>
 <td>Medium</td>
-<td>With first clients, at 10 to 50 clients and above</td>
 </tr>
 <tr>
 <td>Guardrails and controls for large tenants</td>
-<td>Not needed, because one organisation sets its own rules</td>
-<td>Restricted access, approved settings and templates shared across teams, and one view across all of a client's teams</td>
+<td>Lets a large client restrict access, share approved settings and templates across teams, and see all of its teams in one view</td>
 <td>Medium</td>
-<td>After milestone 2, at 10 to 50 clients and above</td>
 </tr>
 </tbody>
 </table></div>
 <p>Two related services are part of these utilities rather than separate ones. Rules that client administrators set, such as approval limits, are part of workflow configuration. The status of each work item is part of workflow, so every party can see where an item is. Some products also need utilities that depend on their domain, such as approval by a client's customers through a secure link, or messaging between the parties to a piece of work. Those are not needed by every product, so they are not in the table.</p>
-<p>Inference: the order in the final column follows a simple rule. Utilities that enforce tenant boundaries (identity, permissions, audit, tenant filtering) must exist before any external data enters the system, because a failure exposes one client's data to another. Utilities that serve the commercial model (metering, division roll-ups, provisioning APIs) can mature as clients sign. Localisation follows market entry.</p>
+<p>Inference: the order in which the utilities are needed follows a simple rule. Utilities that enforce tenant boundaries (identity, permissions, audit, tenant filtering) must exist before any external data enters the system, because a failure exposes one client's data to another. Utilities that serve the commercial model (metering, division roll-ups, provisioning APIs) can mature as clients sign. Localisation follows market entry.</p>
 <h3 id="r-configuration-apis-and-release-management-keep-one-codebase-for-every-tenant" class="pd-h2">Configuration, APIs and release management keep one codebase for every tenant</h3>
 <p>Clients will want the product to fit their processes. The documented way to serve many tenants from one codebase is to express their differences as metadata that the platform interprets at runtime. In Salesforce, when a tenant creates an object, "the platform does not create an actual table in a database or compile any code". It stores metadata and builds components at runtime, and it reruns the tests of every tenant application with each platform release (<a href="https://architect.salesforce.com/fundamentals/platform-multitenant-architecture" target="_blank" rel="noopener">Salesforce Architects</a>). A review by Ali and colleagues identifies five customisation constructs (configuration, composition, extension, integration and modification). It finds that changes must be made "within the same software instance for different users" and that "frequent customization of the SaaS application would require a burdensome maintenance process" (<a href="https://peerj.com/articles/cs-294" target="_blank" rel="noopener">Ali et al. 2020</a>). The same review states that evidence on the effect of customisation on SaaS quality is insufficient.</p>
 <p>Inference: internal tools encode the owner's processes, organisation structure and terminology directly in code, so moving them into a typed settings schema with defaults, inheritance, validation, versioning and audit is likely the costliest retrofit after tenancy itself. The pattern to avoid is per-client branches or code paths that test for a named tenant, because each one adds to release testing.</p>
