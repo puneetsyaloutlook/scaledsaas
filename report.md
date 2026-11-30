@@ -127,35 +127,35 @@ The shared utilities are the services every feature calls: tenancy, identity, pe
 
 Azure gives one rule that shapes the commercial model directly: **"Model entitlement scope explicitly. Don't infer tenant entitlements from a user's role, and don't use feature flags as a permanent licensing system"** ([Azure identity](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity)). Feature flags remain the mechanism for releasing functionality to a subset of tenants ([Azure updates](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/updates)). For metering, Azure says sampling telemetry tools are unsuitable for billing and that a high-accuracy store is needed. It describes approaches that range from counting key transactions (cheap, one point of instrumentation) to per-request metrics (costly at volume) ([Azure measure consumption](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/measure-consumption)).
 
-The table below describes what each shared utility does, and how difficult it is to change from a version that serves one organisation into one that serves many tenants. Tenancy comes first because the other utilities depend on it. The difficulty ratings are inference from the design guidance, not measured.
+The table below describes what each shared utility does, and the effort to build it so that it serves many tenants. Effort uses the same relative scale of 1 to 5 as elsewhere in this report, where a higher number means more people and cost. Tenancy comes first because the other utilities depend on it. The effort values are this report's judgement from the design guidance, not measured.
 
-| Utility | What it does | Difficulty (inference) |
+| Utility | What it does | Effort (1 to 5) |
 |---|---|---|
-| Tenancy and isolation | Keeps each client's data and activity separate from every other client's, and lets a client divide its tenant into divisions | High |
-| Identity and single sign-on (SSO) | Signs people in through their own organisation's identity provider, and identifies which tenant each session belongs to | High |
-| Roles and permissions | Controls what each person can see and do within their tenant, including time-limited access for provider support staff that the client has agreed to | High |
-| Entitlements and plans | Records what each tenant has bought, separately from the feature flags that control releases | Medium |
-| Audit logging | Records who did what and in which tenant, including actions provider staff take for a client, in a log the client can export | Medium |
-| Workflow configuration and personalisation | Lets each client set up its workflows and rules as data, passes settings from the client to its divisions, and lets client staff set personal preferences | High |
-| Integration | Connects the product to each client's other systems through APIs, webhooks and connectors that use the client's own credentials | Medium to high |
-| Content management | Stores each tenant's documents, templates and other content, with versions, permissions and retention | Medium |
-| Notifications | Sends messages using each tenant's templates, sender address, branding and language | Medium |
-| Search and reporting | Finds and reports on records within what each person may see, and adds figures up across a client's divisions | Medium to high |
-| Import and export | Lets a client bring its data in when it starts and take all of it out when it leaves | Medium |
-| Provisioning | Creates and manages tenants, divisions, users and entitlements, through a console and an API | Medium |
-| Usage metering | Counts what each tenant and division uses, for billing and to show the cost of serving each tenant | Medium to high |
-| Usage analytics | Shows how each tenant uses the product, to client administrators and to the provider | Medium |
-| Localisation | Presents the product in each client's languages and its date, number and currency formats | Medium to high |
-| Extension points | Lets a client add its own fields and behaviour without changing the shared product | High |
+| Tenancy and isolation | Keeps each client's data and activity separate from every other client's, and lets a client divide its tenant into divisions | 5 |
+| Identity and single sign-on (SSO) | Signs people in through their own organisation's identity provider, and identifies which tenant each session belongs to | 4 |
+| Roles and permissions | Controls what each person can see and do within their tenant, including time-limited access for provider support staff that the client has agreed to | 4 |
+| Entitlements and plans | Records what each tenant has bought, separately from the feature flags that control releases | 3 |
+| Audit logging | Records who did what and in which tenant, including actions provider staff take for a client, in a log the client can export | 3 |
+| Workflow configuration and personalisation | Lets each client set up its workflows and rules as data, passes settings from the client to its divisions, and lets client staff set personal preferences | 4 |
+| Integration | Connects the product to each client's other systems through APIs, webhooks and connectors that use the client's own credentials | 3 |
+| Content management | Stores each tenant's documents, templates and other content, with versions, permissions and retention | 3 |
+| Notifications | Sends messages using each tenant's templates, sender address, branding and language | 2 |
+| Search and reporting | Finds and reports on records within what each person may see, and adds figures up across a client's divisions | 3 |
+| Import and export | Lets a client bring its data in when it starts and take all of it out when it leaves | 2 |
+| Provisioning | Creates and manages tenants, divisions, users and entitlements, through a console and an API | 3 |
+| Usage metering | Counts what each tenant and division uses, for billing and to show the cost of serving each tenant | 3 |
+| Usage analytics | Shows how each tenant uses the product, to client administrators and to the provider | 2 |
+| Localisation | Presents the product in each client's languages and its date, number and currency formats | 3 |
+| Extension points | Lets a client add its own fields and behaviour without changing the shared product | 4 |
 
 Administrative utilities are the tools client administrators use, and they are built on the shared utilities. The table below describes them in the same columns.
 
-| Administrative utility | What it does | Difficulty (inference) |
+| Administrative utility | What it does | Effort (1 to 5) |
 |---|---|---|
-| Branding customisation | Applies each client's logo, colours, fonts and domain, within limits that keep text readable and still work after upgrades | Medium |
-| Guided administration and client admin console | Leads client administrators through setup, checks each value as it is entered, and gives them one place to manage users, divisions, branding and settings | High |
-| Tenant templates, brandable help and release notes | Lets a client set up a new division from a template, and shows help and release notes in the client's brand | Medium |
-| Guardrails and controls for large tenants | Lets a large client restrict access, share approved settings and templates across teams, and see all of its teams in one view | Medium |
+| Branding customisation | Applies each client's logo, colours, fonts and domain, within limits that keep text readable and still work after upgrades | 3 |
+| Guided administration and client admin console | Leads client administrators through setup, checks each value as it is entered, and gives them one place to manage users, divisions, branding and settings | 4 |
+| Tenant templates, brandable help and release notes | Lets a client set up a new division from a template, and shows help and release notes in the client's brand | 2 |
+| Guardrails and controls for large tenants | Lets a large client restrict access, share approved settings and templates across teams, and see all of its teams in one view | 3 |
 
 Two related services are part of these utilities rather than separate ones. Rules that client administrators set, such as approval limits, are part of workflow configuration. The status of each work item is part of workflow, so every party can see where an item is. Some products also need utilities that depend on their domain, such as approval by a client's customers through a secure link, or messaging between the parties to a piece of work. Those are not needed by every product, so they are not in the table.
 
@@ -527,7 +527,7 @@ The research's capability areas give most of the streams. Its platform area is s
 
 Each capability is a unit of work that a team can own and finish, taken from the stage lists and the report sections above. Its start and end months were set by placing it after the work it needs and before the milestone that needs it, within the stage it belongs to. The months assume a mid-sized provider that has made the decision to commercialise at month 0. They are not estimates from data.
 
-Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost. The values are this report's judgement of size and difficulty, guided by the difficulty ratings in the utilities table, and they are not measured. The effort chart adds up the effort of every capability in each month. On the current values, effort peaks between months 12 and 23, when the pilot, the first audits, platform scaling and the sales method run at the same time.
+Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost. The values are this report's judgement of size and difficulty, guided by the effort ratings in the utilities tables, and they are not measured. The effort chart adds up the effort of every capability in each month. On the current values, effort peaks between months 12 and 23, when the pilot, the first audits, platform scaling and the sales method run at the same time.
 
 Both the months and the effort can be changed in Edit inputs, and they should be changed to fit the provider's own situation.
 
