@@ -264,7 +264,7 @@
 <h4 id="r-white-label-mechanics-are-mostly-about-domains-branding-and-email" class="pd-h3">White-label mechanics are mostly about domains, branding and email</h4>
 <p>Custom domains are the best-documented white-label mechanic. The provider must validate domain ownership before onboarding, otherwise a client could claim someone else's domain. It must manage TLS (transport layer security) certificates and their renewal, and it must prevent subdomain takeover when a tenant leaves with DNS (domain name system) records still pointing at the service (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/domain-names" target="_blank" rel="noopener">Azure domain names</a>). Every web component must work out the tenant from the request's host name, which adds operational work to onboarding (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/domain-names" target="_blank" rel="noopener">Azure domain names</a>). Branded email needs a sender domain authenticated per tenant, and SendGrid allows an authenticated domain and dedicated sending addresses per subuser (<a href="https://www.twilio.com/docs/sendgrid/ui/account-and-settings/subusers" target="_blank" rel="noopener">SendGrid subusers</a>). Inference: internal tools hard-code the owner's name and logo into templates, emails, PDFs, error messages and help links, so removing provider branding needs a sweep of every visible string and asset. No technical source was found on branded mobile app publishing or rebrandable documentation, so those remain open questions.</p>
 <h3 id="r-shared-utilities-apply-the-tenant-model-to-every-function" class="pd-h2">Shared utilities apply the tenant model to every function</h3>
-<p>The shared utilities are the services every feature calls: tenancy, identity, permissions, entitlements, audit, workflow configuration, customisation, personalisation, integration, content management, notifications, search and reporting, import and export, provisioning, metering, usage analytics, localisation and extensibility. Each one has to become tenant-aware, and aware of divisions and user groups inside a tenant where clients use them. Identity is the best documented. Azure says federation "enables tenants to manage the life cycle and security policies of their users independently of your solution", that one tenant may need local, social and federated identities at once, and that the provider must "prevent federation misconfigurations from granting access to unintended tenants" (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). Tokens should include the tenant identifier as a claim, associations should use immutable identifiers, and service-to-service credentials must be scoped to one tenant (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). The System for Cross-domain Identity Management (SCIM 2.0, RFC 7644) is the standard protocol for automated user and group provisioning (<a href="https://www.rfc-editor.org/rfc/rfc7644" target="_blank" rel="noopener">RFC 7644</a>).</p>
+<p>The shared utilities are the services every feature calls: tenancy, identity, permissions, entitlements, audit, customisation, personalisation, integration, content management, notifications, search and reporting, import and export, provisioning, metering, usage analytics, localisation and extensibility. Each one has to become tenant-aware, and aware of divisions and user groups inside a tenant where clients use them. Identity is the best documented. Azure says federation "enables tenants to manage the life cycle and security policies of their users independently of your solution", that one tenant may need local, social and federated identities at once, and that the provider must "prevent federation misconfigurations from granting access to unintended tenants" (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). Tokens should include the tenant identifier as a claim, associations should use immutable identifiers, and service-to-service credentials must be scoped to one tenant (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). The System for Cross-domain Identity Management (SCIM 2.0, RFC 7644) is the standard protocol for automated user and group provisioning (<a href="https://www.rfc-editor.org/rfc/rfc7644" target="_blank" rel="noopener">RFC 7644</a>).</p>
 <p>Azure gives one rule that shapes the commercial model directly: <strong>"Model entitlement scope explicitly. Don't infer tenant entitlements from a user's role, and don't use feature flags as a permanent licensing system"</strong> (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). Feature flags remain the mechanism for releasing functionality to a subset of tenants (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/updates" target="_blank" rel="noopener">Azure updates</a>). For metering, Azure says sampling telemetry tools are unsuitable for billing and that a high-accuracy store is needed. It describes approaches that range from counting key transactions (cheap, one point of instrumentation) to per-request metrics (costly at volume) (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/measure-consumption" target="_blank" rel="noopener">Azure measure consumption</a>).</p>
 <p>The table below describes what each shared utility does, and the effort to build it so that it serves many tenants. Effort uses the same relative scale of 1 to 5 as elsewhere in this report, where a higher number means more people and cost. Tenancy comes first because the other utilities depend on it. The effort values are this report's judgement from the design guidance, not measured.</p>
 <div class="pd-table-wrap"><table class="pd-table">
@@ -300,11 +300,6 @@
 <td>Audit logging</td>
 <td>Records who did what and in which tenant, including actions provider staff take for a client, in a log the client can export</td>
 <td>3</td>
-</tr>
-<tr>
-<td>Workflow configuration</td>
-<td>Lets client administrators set up workflows, rules and settings for the roles and users in their tenant, and passes settings from the client to its divisions</td>
-<td>4</td>
 </tr>
 <tr>
 <td>Customisation</td>
@@ -368,7 +363,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Administrative utilities are the tools client administrators use, and they are built on the shared utilities. The table below describes them in the same columns.</p>
+<p>Administrative utilities are the tools client administrators use to configure their tenant for its roles and users, and they are built on the shared utilities. Shared utilities work for everyone without being set up each time. The table below describes them in the same columns.</p>
 <div class="pd-table-wrap"><table class="pd-table">
 <thead>
 <tr>
@@ -378,6 +373,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Workflow configuration</td>
+<td>Lets client administrators set up workflows, rules and settings for the roles and users in their tenant, and passes settings from the client to its divisions</td>
+<td>4</td>
+</tr>
 <tr>
 <td>Branding configuration</td>
 <td>Applies each client's logo, colours, fonts and domain, within limits that keep text readable and still work after upgrades</td>
@@ -942,7 +942,7 @@
 </tr>
 <tr>
 <td>2. Prepare for the first outside client</td>
-<td>The tenant model, identity and audit, configuration, APIs and content, tenant setup and domains, guided administration, client terms, security evidence, profiles and pricing, support split, tenant limits</td>
+<td>The tenant model, identity and audit, APIs and content, tenant setup and domains, workflow configuration and guided administration, client terms, security evidence, profiles and pricing, support split, tenant limits</td>
 <td>Milestone 1 (month 12): pilot client live. The offering is workable</td>
 </tr>
 <tr>
@@ -981,12 +981,12 @@
 <tbody>
 <tr>
 <td>Shared utilities</td>
-<td>Tenancy, identity and audit, configuration, APIs and content, notifications and search, metering and analytics, and extension</td>
+<td>Tenancy, identity and audit, APIs, content, customisation and personalisation, notifications and search, metering and analytics, and extension</td>
 <td>Tenant model; shared utilities</td>
 </tr>
 <tr>
 <td>Administrative utilities</td>
-<td>Branding configuration, guided setup and the admin console, templates and brandable help, and controls for large tenants</td>
+<td>Workflow configuration, branding configuration, guided setup and the admin console, templates and brandable help, and controls for large tenants</td>
 <td>Personas and branding; administration and configuration</td>
 </tr>
 <tr>

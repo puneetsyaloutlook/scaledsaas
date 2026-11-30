@@ -186,9 +186,11 @@ button.row:active { background: var(--surface-quiet); box-shadow: none; }
 
 /* Report tab */
 .report-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
-.report-toc { position: sticky; top: var(--space-md); font-size: var(--text-sm); }
+.report-toc { position: sticky; top: var(--space-md); font-size: var(--text-sm); max-height: calc(100vh - 2 * var(--space-md)); overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-xs); }
+.report-toc a[aria-current] { color: var(--text-primary); font-weight: 600; }
+.report-toc li:has(a[aria-current])::marker { color: var(--teal-700); font-weight: 600; }
 .report-toc h2 { margin: 0 0 var(--space-sm); }
-.report-toc ol { margin: 0; padding-inline-start: var(--space-md); }
+.report-toc ol { margin: 0; padding-inline-start: 2.2em; }
 .report-toc li { margin-bottom: var(--space-sm); color: var(--text-secondary); }
 .report-toc a { color: var(--text-secondary); text-decoration: none; }
 .report-toc a:hover { color: var(--text-primary); text-decoration: underline; }

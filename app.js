@@ -1096,6 +1096,37 @@
   });
   drawThemeIcon();
 
+  // ---------- Report contents: mark the section being read ----------
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.report-toc a'));
+    if (!links.length) { return; }
+    var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var current = null;
+    function update() {
+      var body = document.querySelector('.report-body');
+      if (!body || !body.offsetParent) { return; }   // the Report tab is not showing
+      var idx = 0;
+      for (var i = 0; i < heads.length; i++) {
+        if (heads[i] && heads[i].getBoundingClientRect().top <= 120) { idx = i; }
+      }
+      // At the very end of the page, the last section is the one being read.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) { idx = heads.length - 1; }
+      if (links[idx] === current) { return; }
+      if (current) { current.removeAttribute('aria-current'); }
+      current = links[idx];
+      current.setAttribute('aria-current', 'location');
+      var nav = document.querySelector('.report-toc');
+      if (nav && nav.scrollHeight > nav.clientHeight) {
+        var r = current.getBoundingClientRect(), n = nav.getBoundingClientRect();
+        if (r.top < n.top + 40 || r.bottom > n.bottom - 40) { nav.scrollTop += r.top - n.top - nav.clientHeight / 2; }
+      }
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    document.addEventListener('click', function () { setTimeout(update, 50); });
+    update();
+  })();
+
   buildTables();
   refresh();
 })();
