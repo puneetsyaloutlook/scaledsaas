@@ -33,7 +33,7 @@ a = html.index('<ul>', i)
 b = html.index('</ul>', a)
 items = re.findall(r'<li>(.*?)</li>', html[a:b], re.S)
 assert len(items) == len(SUMMARY_ICONS), len(items)
-lis = ''.join('<li>%s<div>%s</div></li>' % (use(n, 'pd-icon summary-icon'), it) for n, it in zip(SUMMARY_ICONS, items))
+lis = ''.join('<li>%s<div>%s</div></li>' % (use(n, 'summary-icon'), it) for n, it in zip(SUMMARY_ICONS, items))
 html = html[:a] + '<ul class="report-summary">' + lis + html[b:]
 
 # Notes about the report, not report content: an info icon and a grey box.

@@ -233,7 +233,11 @@ button.row:active { background: var(--surface-quiet); box-shadow: none; }
 .report-body .report-note p { margin: 0; line-height: 1.55; }
 .report-body ul.report-summary { list-style: none; padding: 0; }
 .report-summary li { display: flex; gap: var(--space-sm-md); align-items: flex-start; margin-bottom: var(--space-md); }
-.report-summary .summary-icon { margin-top: 3px; color: var(--teal-700); }
+.report-summary .summary-icon { flex: none; width: 32px; height: 32px; margin-top: -2px; }
+/* Icons8 Pastel icons, recoloured to the design system */
+:root { --ic-line: var(--text-primary); --ic-main: var(--teal-500); --ic-soft: var(--teal-200); --ic-alt: var(--blue-500); --ic-yellow: var(--accent-yellow); --ic-yellow-deep: #E8B940; --ic-fill: var(--surface-card); --ic-grey: var(--neutral-200); }
+:root[data-theme="dark"] { --ic-soft: var(--teal-900); --ic-alt: var(--blue-700); --ic-yellow-deep: #C99A2E; --ic-grey: var(--neutral-700); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --ic-soft: var(--teal-900); --ic-alt: var(--blue-700); --ic-yellow-deep: #C99A2E; --ic-grey: var(--neutral-700); } }
 .model-thumb { float: right; width: 260px; margin: 0 0 var(--space-md) var(--space-lg); padding: var(--space-sm); background: var(--surface-quiet); border-radius: var(--radius-default); }
 .model-thumb svg { display: block; width: 100%; height: auto; }
 .model-thumb text { font: 500 9px var(--font-sans); fill: var(--text-secondary); }
