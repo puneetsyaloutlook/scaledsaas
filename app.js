@@ -336,7 +336,8 @@
     svg.setAttribute('height', H);
     svg.classList.toggle('nodeps', !$('#show-deps').checked);
 
-    el('title', { id: 'ribbon-title' }, svg, 'Ribbon roadmap with ' + L.length + ' streams over ' + axis + ' months');
+    // An aria-label, not an SVG title, so the browser shows no tooltip over the chart.
+    svg.setAttribute('aria-label', 'Ribbon roadmap with ' + L.length + ' streams over ' + axis + ' months');
 
     var defs = el('defs', null, svg);
     var mk = el('marker', { id: 'arrow', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
@@ -473,7 +474,7 @@
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
-    el('title', { id: 'columns-title' }, svg, 'Effort per month, stacked by lens');
+    svg.setAttribute('aria-label', 'Effort per month, stacked by lens');
 
     var v, m;
     el('rect', { 'class': 'plot', x: X(0), y: PLOT_TOP, width: axis * MW, height: PLOT_H }, svg);
