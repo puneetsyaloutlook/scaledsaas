@@ -203,7 +203,7 @@
 <td>4. Product-led growth moving to enterprise sales</td>
 <td>A product adopted by its users that later builds a sales team to sell to enterprises</td>
 <td>Octopus Deploy, Docker, InVision and Atlassian, from filings, interviews, press and employee reviews</td>
-<td>The demand evidence check and the viability governance stream</td>
+<td>The demand evidence check and the DVF governance stream</td>
 </tr>
 <tr>
 <td>5. Established enterprise SaaS operations</td>
@@ -880,7 +880,7 @@
 <p>The levels are separate from the four lenses (desirability, viability, feasibility and responsibility) used to tag each capability. A lens says what kind of risk a capability reduces. A maturity level says how far the offering as a whole has progressed.</p>
 <p><strong>Readiness factors are what enterprise buyers check.</strong> A practical list covers pricing; governance, risk and compliance; compute and storage scalability and performance; service levels; reliability; identity and access management; migration; configuration management; guardrails for large teams; visibility and controls across tenants; usability at scale; and upgrades. Each factor needs a target for each maturity level. Most factors match capabilities in the platform, trust, operating model and experience streams. Three factors usually get less attention than they need, so the roadmap gives them their own streams.</p>
 <ul>
-<li><strong>Platform operations:</strong> scripted tenant setup and custom domains, and limits per tenant with a performance baseline, before the pilot; reliability targets and tested recovery before more clients sign; then staged releases, scaling for the largest tenants, and dedicated hosting and data residency regions. Guardrails for large tenants are built as a shared utility.</li>
+<li><strong>Platform operations:</strong> scripted tenant setup and custom domains, and limits per tenant with a performance baseline, before the pilot; reliability targets and tested recovery before more clients sign; then staged releases, scaling for the largest tenants, and dedicated hosting and data residency regions. Guardrails for large tenants are built as an administrative utility.</li>
 <li><strong>Migration:</strong> moving the parent organisation onto the multi-tenant product as its first tenant, then self-service import for new tenants. Inference: until the parent moves, the provider runs two versions of the product, and the move is the most realistic test of the tenant model.</li>
 </ul>
 <p><strong>Target audiences are nested.</strong> The audience strategy names three groups, each inside the one before.</p>
@@ -891,7 +891,7 @@
 </ol>
 <p>The same strategy orders the work. Inference: capabilities that the target segment treats as table stakes come first, because they keep current clients and win the showcase client. Differentiating capabilities come later, and the balance shifts from keeping clients to winning new ones as the segment grows.</p>
 <h3 id="r-how-the-roadmap-is-built" class="pd-h2">How the roadmap is built</h3>
-<p>The roadmap turns the findings of this report into a plan with ten streams, 49 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.</p>
+<p>The roadmap turns the findings of this report into a plan with ten streams, 50 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.</p>
 <h4 id="r-the-order-comes-from-dependencies-case-sequences-and-lead-times" class="pd-h3">The order comes from dependencies, case sequences and lead times</h4>
 <p>Three kinds of finding set the order. Platform dependencies come first: identity, audit, metering, branding and support all depend on the tenant model, so tenancy is the first shared utility and starts the platform work. The case sequences set the commercial order: internal proof, then one close client, then wider sale only once demand exists. Lead times set the trust work: a SOC 2 Type 2 report needs an observation period of three to twelve months, so the audit work starts at milestone 1, when the pilot client goes live.</p>
 <p>Combining these gives six stages. Each stage ends at a point that can be checked.</p>
@@ -906,7 +906,7 @@
 <tbody>
 <tr>
 <td>1. Decide and structure</td>
-<td>The differentiation test, the structure and funding decision, IP ownership, market-facing leads, and viability signals with thresholds and decision rights</td>
+<td>The differentiation test, the structure and funding decision, IP ownership, market-facing leads, and DVF signals with thresholds and decision rights</td>
 <td>Month 4, before most build work starts</td>
 </tr>
 <tr>
@@ -916,7 +916,7 @@
 </tr>
 <tr>
 <td>3. Run a pilot with one showcase client</td>
-<td>The pilot itself, with the provider delivering and supporting it</td>
+<td>The pilot itself, with the provider delivering and supporting it, and validation with client staff and customers</td>
 <td>Milestone 2 (month 18)</td>
 </tr>
 <tr>
@@ -950,18 +950,18 @@
 <tbody>
 <tr>
 <td>Shared utilities</td>
-<td>Tenancy, identity and audit, configuration, APIs and content, notifications and search, metering and analytics, extension, and controls for large tenants</td>
+<td>Tenancy, identity and audit, configuration, APIs and content, notifications and search, metering and analytics, and extension</td>
 <td>Tenant model; shared utilities</td>
+</tr>
+<tr>
+<td>Administrative utilities</td>
+<td>Branding customisation, guided setup and the admin console, templates and brandable help, and controls for large tenants</td>
+<td>Personas and branding; administration and configuration</td>
 </tr>
 <tr>
 <td>Platform operations</td>
 <td>Tenant setup and domains, limits, reliability and recovery, staged releases, large-tenant scaling, and hosting</td>
 <td>Configuration and releases; practice framework (readiness factors)</td>
-</tr>
-<tr>
-<td>Experience design</td>
-<td>Research, branding, administration, templates and accessibility</td>
-<td>Personas and branding</td>
 </tr>
 <tr>
 <td>Trust, legal and compliance</td>
@@ -989,9 +989,9 @@
 <td>Practice framework (readiness factors)</td>
 </tr>
 <tr>
-<td>Viability governance</td>
-<td>Signals, thresholds, decision rights and the quarterly review</td>
-<td>Viability signals; enterprise sales cases</td>
+<td>DVF governance</td>
+<td>Desirability, viability and feasibility signals, decision rights, research, validation, accessibility conformance, research agreements and the quarterly review</td>
+<td>Viability signals; personas and branding; enterprise sales cases</td>
 </tr>
 <tr>
 <td>AI capability</td>
@@ -1000,7 +1000,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The research's capability areas give the first seven streams. Its platform area is split in two. Shared utilities are the services every feature calls, and tenancy is the first of them because the others depend on it. Platform operations is the work of running one product for many tenants, and it also takes the scale and reliability work from the readiness factors. Migration and onboarding was added from the readiness factors, because migration had no home in the other streams. Viability governance was added from the enterprise sales cases.</p>
+<p>The research's capability areas give most of the streams. Its platform area is split three ways. Shared utilities are the services every feature calls, and tenancy is the first of them because the others depend on it. Administrative utilities are the tools client administrators use, built on the shared utilities. Platform operations is the work of running one product for many tenants, and it also takes the scale and reliability work from the readiness factors. Migration and onboarding was added from the readiness factors, because migration had no home in the other streams. DVF governance started from the enterprise sales cases as a viability check, and it now covers desirability and feasibility too. It owns research, validation and accessibility as practices: the stream carries the research, validation and conformance work itself, and its quarterly review checks that the same practices are applied within every utility and product capability. Design is therefore a practice used in every product stream, not a stream of its own.</p>
 <h4 id="r-capabilities-months-and-effort-are-planning-judgements" class="pd-h3">Capabilities, months and effort are planning judgements</h4>
 <p>Each capability is a unit of work that a team can own and finish, taken from the stage lists and the report sections above. Its start and end months were set by placing it after the work it needs and before the milestone that needs it, within the stage it belongs to. The months assume a mid-sized provider that has made the decision to commercialise at month 0. They are not estimates from data.</p>
 <p>Effort is a relative scale from 1 to 5 with no unit. A higher number means more people and cost. The values are this report's judgement of size and difficulty, guided by the difficulty ratings in the utilities table, and they are not measured. The effort chart adds up the effort of every capability in each month. On the current values, effort peaks between months 12 and 23, when the pilot, the first audits, platform scaling and the sales method run at the same time.</p>
@@ -1039,7 +1039,7 @@
 <h4 id="r-dependencies-and-milestones-link-the-capabilities" class="pd-h3">Dependencies and milestones link the capabilities</h4>
 <p>Each capability lists the capabilities that must finish before it can start. Each milestone lists the capabilities that must be finished by its month, and the capabilities it releases to start. For example, milestone 1 needs the tenant model, identity, configuration, tenant setup, guided administration, client terms, security evidence, the structure decision, service levels, the support split, the pilot agreement and tenant limits. It releases notifications, search, and import and export, provisioning and metering, templates, the SOC 2 audit, the pilot itself, pilot delivery and the revenue recognition and tax review. Work in other streams that uses a shared utility waits for that utility. For example, the SOC 2 or ISO 27001 audit waits for audit logging, cost allocation and client success wait for metering and usage analytics, and self-service import for new tenants waits for import and export. Edit inputs shows a scheduling conflict when an edit breaks one of these links.</p>
 <h4 id="r-maturity-lenses-and-governance-apply-across-the-streams" class="pd-h3">Maturity, lenses and governance apply across the streams</h4>
-<p>Three elements apply to the roadmap as a whole rather than to one stream. The maturity levels mark when the whole offering is workable, marketable and delightful, and the first two are tied to milestones. The lenses tag each capability with the main kind of risk it reduces: desirability, viability, feasibility or responsibility. The lens tags show, for example, that first-year work mostly reduces viability and feasibility risk, and that desirability is tested mainly through research and the pilot. The viability governance stream runs for the whole timeline. Its quarterly review can slow, change or stop any stream.</p>
+<p>Three elements apply to the roadmap as a whole rather than to one stream. The maturity levels mark when the whole offering is workable, marketable and delightful, and the first two are tied to milestones. The lenses tag each capability with the main kind of risk it reduces: desirability, viability, feasibility or responsibility. The lens tags show, for example, that first-year work mostly reduces viability and feasibility risk, and that desirability is tested mainly through research and the pilot. The DVF governance stream runs for the whole timeline. Its quarterly review checks that research, validation and accessibility are done within each capability, and it can slow, change or stop any stream.</p>
 <h4 id="r-what-rests-on-evidence-and-what-rests-on-judgement" class="pd-h3">What rests on evidence and what rests on judgement</h4>
 <div class="pd-table-wrap"><table class="pd-table">
 <thead>

@@ -47,7 +47,7 @@ No study was found that follows an internal software tool through conversion to 
 | 1. Internal tool sold to outside clients | A system built for one organisation's own use, later sold to other organisations | Case histories of Sabre, BlackRock Aladdin, Amazon Web Services, Shopify, Slack, Walmart, Ocado and GE Predix | The order of commercialisation and five failure modes |
 | 2. Internal technology unit selling externally | An internal IT or services unit that offers its services to outside clients | A study of IT shared service centres (Schulz and colleagues, 2010), research on separate units, and analyst views | The operating model, the market-facing roles and the structure options |
 | 3. Multi-tenant SaaS architecture | One product and one codebase serving many organisations, each kept separate | Platform design guidance and documentation from Microsoft Azure, AWS, Google, Twilio and others | The tenant model, the shared utilities and the order of platform work |
-| 4. Product-led growth moving to enterprise sales | A product adopted by its users that later builds a sales team to sell to enterprises | Octopus Deploy, Docker, InVision and Atlassian, from filings, interviews, press and employee reviews | The demand evidence check and the viability governance stream |
+| 4. Product-led growth moving to enterprise sales | A product adopted by its users that later builds a sales team to sell to enterprises | Octopus Deploy, Docker, InVision and Atlassian, from filings, interviews, press and employee reviews | The demand evidence check and the DVF governance stream |
 | 5. Established enterprise SaaS operations | How large SaaS companies sell, implement and support their products | Public filings of HubSpot, Workday, Salesforce and ServiceNow, Deloitte research, and research on services in software firms | The commercial and services streams, and the advice to keep the provider's services team small |
 | 6. Resale and white-label resale | A partner that buys the product and sells it on to other organisations under its own brand | Microsoft, 8x8, N-able and Bill.com programme documents and filings, and channel research | The resale section only. It is not part of the default roadmap |
 
@@ -461,7 +461,7 @@ The levels are separate from the four lenses (desirability, viability, feasibili
 
 **Readiness factors are what enterprise buyers check.** A practical list covers pricing; governance, risk and compliance; compute and storage scalability and performance; service levels; reliability; identity and access management; migration; configuration management; guardrails for large teams; visibility and controls across tenants; usability at scale; and upgrades. Each factor needs a target for each maturity level. Most factors match capabilities in the platform, trust, operating model and experience streams. Three factors usually get less attention than they need, so the roadmap gives them their own streams.
 
-- **Platform operations:** scripted tenant setup and custom domains, and limits per tenant with a performance baseline, before the pilot; reliability targets and tested recovery before more clients sign; then staged releases, scaling for the largest tenants, and dedicated hosting and data residency regions. Guardrails for large tenants are built as a shared utility.
+- **Platform operations:** scripted tenant setup and custom domains, and limits per tenant with a performance baseline, before the pilot; reliability targets and tested recovery before more clients sign; then staged releases, scaling for the largest tenants, and dedicated hosting and data residency regions. Guardrails for large tenants are built as an administrative utility.
 - **Migration:** moving the parent organisation onto the multi-tenant product as its first tenant, then self-service import for new tenants. Inference: until the parent moves, the provider runs two versions of the product, and the move is the most realistic test of the tenant model.
 
 **Target audiences are nested.** The audience strategy names three groups, each inside the one before.
@@ -474,7 +474,7 @@ The same strategy orders the work. Inference: capabilities that the target segme
 
 ## How the roadmap is built
 
-The roadmap turns the findings of this report into a plan with ten streams, 49 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.
+The roadmap turns the findings of this report into a plan with ten streams, 50 capabilities and three milestones over 36 months, with a control that removes capabilities a smaller client base does not need. This section explains each step, and which parts rest on evidence and which on judgement.
 
 ### The order comes from dependencies, case sequences and lead times
 
@@ -484,9 +484,9 @@ Combining these gives six stages. Each stage ends at a point that can be checked
 
 | Stage | What it covers | Where it ends on the roadmap |
 |---|---|---|
-| 1. Decide and structure | The differentiation test, the structure and funding decision, IP ownership, market-facing leads, and viability signals with thresholds and decision rights | Month 4, before most build work starts |
+| 1. Decide and structure | The differentiation test, the structure and funding decision, IP ownership, market-facing leads, and DVF signals with thresholds and decision rights | Month 4, before most build work starts |
 | 2. Prepare for the first outside client | The tenant model, identity and audit, configuration, APIs and content, tenant setup and domains, guided administration, client terms, security evidence, profiles and pricing, support split, tenant limits | Milestone 1 (month 12): pilot client live. The offering is workable |
-| 3. Run a pilot with one showcase client | The pilot itself, with the provider delivering and supporting it | Milestone 2 (month 18) |
+| 3. Run a pilot with one showcase client | The pilot itself, with the provider delivering and supporting it, and validation with client staff and customers | Milestone 2 (month 18) |
 | 4. Sign the first several clients | Notifications, search, and import and export, provisioning, metering and usage analytics, templates and brandable help, SOC 2 or ISO 27001, reliability and recovery, moving the parent onto the product, the sales playbook | Milestone 2 (month 18): next clients can sign. The offering is marketable |
 | 5. Scale after a demand evidence check | The demand check, then implementation partners, marketplaces, self-service support, localisation and extension points | Milestone 3 (month 26): demand committed |
 | 6. Add capabilities only when demand is committed | Government and sector certifications, dedicated hosting and data residency regions | After milestone 3. The offering is delightful by month 36 |
@@ -499,18 +499,18 @@ The stages say when work happens. The streams say who does it. Each stream match
 
 | Stream | What it covers | Report sections it draws on |
 |---|---|---|
-| Shared utilities | Tenancy, identity and audit, configuration, APIs and content, notifications and search, metering and analytics, extension, and controls for large tenants | Tenant model; shared utilities |
+| Shared utilities | Tenancy, identity and audit, configuration, APIs and content, notifications and search, metering and analytics, and extension | Tenant model; shared utilities |
+| Administrative utilities | Branding customisation, guided setup and the admin console, templates and brandable help, and controls for large tenants | Personas and branding; administration and configuration |
 | Platform operations | Tenant setup and domains, limits, reliability and recovery, staged releases, large-tenant scaling, and hosting | Configuration and releases; practice framework (readiness factors) |
-| Experience design | Research, branding, administration, templates and accessibility | Personas and branding |
 | Trust, legal and compliance | IP, contracts, security evidence and certifications | Trust evidence and contracts |
 | Commercial and go-to-market | Profiles and pricing, the pilot, the sales method, the demand check and partners | Client and route to market; enterprise sales cases |
 | Services and delivery | Implementation, support, certification and client success | Services |
 | Operating model and organisation | Structure, roles, operations and finance | Operating model |
 | Migration and onboarding | Moving the parent onto the product, and self-service import | Practice framework (readiness factors) |
-| Viability governance | Signals, thresholds, decision rights and the quarterly review | Viability signals; enterprise sales cases |
+| DVF governance | Desirability, viability and feasibility signals, decision rights, research, validation, accessibility conformance, research agreements and the quarterly review | Viability signals; personas and branding; enterprise sales cases |
 | AI capability | A foundations check and three stages of AI features | AI capabilities |
 
-The research's capability areas give the first seven streams. Its platform area is split in two. Shared utilities are the services every feature calls, and tenancy is the first of them because the others depend on it. Platform operations is the work of running one product for many tenants, and it also takes the scale and reliability work from the readiness factors. Migration and onboarding was added from the readiness factors, because migration had no home in the other streams. Viability governance was added from the enterprise sales cases.
+The research's capability areas give most of the streams. Its platform area is split three ways. Shared utilities are the services every feature calls, and tenancy is the first of them because the others depend on it. Administrative utilities are the tools client administrators use, built on the shared utilities. Platform operations is the work of running one product for many tenants, and it also takes the scale and reliability work from the readiness factors. Migration and onboarding was added from the readiness factors, because migration had no home in the other streams. DVF governance started from the enterprise sales cases as a viability check, and it now covers desirability and feasibility too. It owns research, validation and accessibility as practices: the stream carries the research, validation and conformance work itself, and its quarterly review checks that the same practices are applied within every utility and product capability. Design is therefore a practice used in every product stream, not a stream of its own.
 
 ### Capabilities, months and effort are planning judgements
 
@@ -542,7 +542,7 @@ Each capability lists the capabilities that must finish before it can start. Eac
 
 ### Maturity, lenses and governance apply across the streams
 
-Three elements apply to the roadmap as a whole rather than to one stream. The maturity levels mark when the whole offering is workable, marketable and delightful, and the first two are tied to milestones. The lenses tag each capability with the main kind of risk it reduces: desirability, viability, feasibility or responsibility. The lens tags show, for example, that first-year work mostly reduces viability and feasibility risk, and that desirability is tested mainly through research and the pilot. The viability governance stream runs for the whole timeline. Its quarterly review can slow, change or stop any stream.
+Three elements apply to the roadmap as a whole rather than to one stream. The maturity levels mark when the whole offering is workable, marketable and delightful, and the first two are tied to milestones. The lenses tag each capability with the main kind of risk it reduces: desirability, viability, feasibility or responsibility. The lens tags show, for example, that first-year work mostly reduces viability and feasibility risk, and that desirability is tested mainly through research and the pilot. The DVF governance stream runs for the whole timeline. Its quarterly review checks that research, validation and accessibility are done within each capability, and it can slow, change or stop any stream.
 
 ### What rests on evidence and what rests on judgement
 

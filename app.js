@@ -128,7 +128,8 @@
         // At a smaller scale, work in a stream follows straight on from the work before it,
         // so the people on that stream are not left without work. Only the work a
         // capability needs can delay it. The first capability in a stream keeps its start.
-        var prev = lastInStream[b.stream];
+        // A block that runs to the end of the plan has its own track below the stream's work.
+        var prev = b.untilEnd ? null : lastInStream[b.stream];
         var follow = f < 1 && !!prev;
         var o = setAt(b);
         var s = follow ? (o ? Math.max(o.start, prev.ve) : prev.ve) : baseStart(b);
@@ -136,7 +137,7 @@
         if (prev && prev.ve > s) { s = prev.ve; }
         if (!follow) { state.milestones.forEach(function (m) { if (m.releases.indexOf(b.id) >= 0 && m.vm > s) { s = m.vm; } }); }
         if (s !== b.vs) { b.vs = s; b.ve = s + b.dur; moved = true; }
-        lastInStream[b.stream] = b;
+        if (!b.untilEnd) { lastInStream[b.stream] = b; }
       });
       if (!moved) { break; }
     }
@@ -187,7 +188,7 @@
       }
     });
     state.streams.forEach(function (s) {
-      var list = shownIn(s.id).sort(function (a, c) { return a.start - c.start; });
+      var list = shownIn(s.id).filter(function (b) { return !b.untilEnd; }).sort(function (a, c) { return a.start - c.start; });
       for (var k = 1; k < list.length; k++) {
         count++;
         if (list[k].start < list[k - 1].end) {
@@ -400,11 +401,13 @@
 
     // Blocks (no text on the chart)
     var pos = {};
+    var hasTrack = {};
+    shownBlocks().forEach(function (b) { if (b.untilEnd) { hasTrack[b.stream] = true; } });
     var blocksLayer = el('g', null, svg);
     shownBlocks().forEach(function (b) {
       var si = streamIndex(b.stream);
       var y0 = HEAD_H + laneOf[b.stream] * LANE_H;
-      var cy = y0 + CENTRE;
+      var cy = b.untilEnd ? y0 + LANE_H - 9 : y0 + CENTRE;
       var x = X(b.vs) + 1;
       var w = Math.max(2, (b.ve - b.vs) * MW - 2);
       var th = b.effort * UNIT;
@@ -413,7 +416,8 @@
       var g = el('g', { 'class': 'block', 'data-id': b.id, tabindex: 0, role: 'button',
         'aria-label': b.name + '. ' + streamName(b.stream) + '. Lens: ' + lensText(b) + '. Months ' + b.vs + ' to ' + b.ve + '. Effort ' + b.effort + ' of 5. Open details.' }, blocksLayer);
       el('rect', { 'class': 'vis lens-' + b.lens, x: x, y: cy - th / 2, width: w, height: th, rx: 2 }, g);
-      el('rect', { 'class': 'hit', x: x, y: y0 + 4, width: w, height: LANE_H - 8 }, g);
+      var track = hasTrack[b.stream];
+      el('rect', { 'class': 'hit', x: x, y: b.untilEnd ? y0 + LANE_H - 17 : y0 + 4, width: w, height: b.untilEnd ? 15 : (track ? LANE_H - 22 : LANE_H - 8) }, g);
 
       onActivate(g, function () { hideTip(); openBlock(b.id); });
       g.addEventListener('pointerenter', function () { highlight(b.id); });
