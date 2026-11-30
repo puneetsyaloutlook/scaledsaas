@@ -1,6 +1,11 @@
 # Scaling SaaS: readiness and capability roadmap
 
+<aside class="report-anecdote" markdown="1">
+<p class="report-kicker">Anecdote</p>
+
 In 2020 the founder of Octopus Deploy, a Brisbane company that makes deployment software, wrote that it had grown without a traditional enterprise sales team. Engineering teams adopted the product themselves and standardised on it, and he said that everyone told him the company needed an enterprise sales force ([Stovell 2020](https://paulstovell.com/octopus-2020-update/)). By August 2024 Octopus had more than 300 staff, 78 of them in its revenue organisation ([Stovell 2024](https://paulstovell.com/octopus-milestones-in-2024/)). In early 2025 its investor update described enterprise clients as its ideal client profile and reported them as 49% of annual recurring revenue ([Octopus Q1 2025](https://ir.octopus.com/octopus-deploy-q1-2025-results/)). By mid-2026, reviews from its own sales staff describe the departure of the chief revenue officer and chief financial officer, the loss of most of the sales team, and a move back to an adoption-led model ([RepVue, July 2026](https://www.repvue.com/companies/OctopusDeploy/reviews/octopusdeploy-review-apbbxvme); [RepVue, August 2026](https://www.repvue.com/companies/OctopusDeploy/reviews/octopusdeploy-review-d4pngtyh)).
+
+</aside>
 
 Octopus was never an internal tool. Its history still shows the problem this report deals with. A product that works well for the people who use it does not automatically sell to the organisations that would pay for it at scale. The capabilities needed to sell, deliver and support it to those organisations take years to build, and they cost a great deal to remove when they do not pay back.
 
@@ -21,9 +26,17 @@ An organisation that moves an internal tool to a software as a service (SaaS) pr
 
 The next section explains the models of scaling that this report draws on and what each contributes. The section "How the roadmap is built" explains how those findings became the streams, capabilities, timings and milestones on the roadmap.
 
+<aside class="report-note" markdown="1">
+
 **How the evidence is labelled.** Statements followed by a citation come from the source named. Statements introduced as inference, or marked "(inference)", are this report's reasoning from those sources. Employee reviews are anonymous and self-reported, so they are attributed as reviews and not treated as established fact. Vendor documentation is used only to show how a named platform works, never as evidence of market practice. Analyst and practitioner views (Gartner, Forrester, NN/g, HDI and TSIA blogs) are attributed as views. Company claims about their own results are labelled as company claims.
 
+</aside>
+
+<aside class="report-note" markdown="1">
+
 **Terms used in this report.** A *client organisation* buys the product. Its employees are *client staff*. *Customers* are the client's own customers, who use the product only where the client offers it to them under its brand; a financial advice firm, for example, may brand both the adviser-facing and the investor-facing parts. *Provider staff* are the provider's own employees. The personas in each group are set out in the section on personas. *White-label* means the client's brand replaces the provider's in what client staff and customers see. *Client success* is the provider function usually called customer success; this report uses client success so that "customers" always means the client's own customers. An *implementation partner* sets up or extends the product for a client and does not resell it. A *resale partner* buys the product and sells it on to other organisations under its own brand; that model is covered in its own section.
+
+</aside>
 
 ## The report draws on six models of scaling technology to outside buyers
 
