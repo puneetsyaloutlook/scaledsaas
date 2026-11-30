@@ -257,7 +257,7 @@
 <h3 id="r-shared-utilities-apply-the-tenant-model-to-every-function" class="pd-h2">Shared utilities apply the tenant model to every function</h3>
 <p>The shared utilities are the services every feature calls: tenancy, identity, permissions, entitlements, audit, workflow configuration and personalisation, integration, content management, notifications, search and reporting, import and export, provisioning, metering, usage analytics, localisation and extension points. Each one has to become tenant-aware, and aware of divisions and user groups inside a tenant where clients use them. Identity is the best documented. Azure says federation "enables tenants to manage the life cycle and security policies of their users independently of your solution", that one tenant may need local, social and federated identities at once, and that the provider must "prevent federation misconfigurations from granting access to unintended tenants" (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). Tokens should include the tenant identifier as a claim, associations should use immutable identifiers, and service-to-service credentials must be scoped to one tenant (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). The System for Cross-domain Identity Management (SCIM 2.0, RFC 7644) is the standard protocol for automated user and group provisioning (<a href="https://www.rfc-editor.org/rfc/rfc7644" target="_blank" rel="noopener">RFC 7644</a>).</p>
 <p>Azure gives one rule that shapes the commercial model directly: <strong>"Model entitlement scope explicitly. Don't infer tenant entitlements from a user's role, and don't use feature flags as a permanent licensing system"</strong> (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/identity" target="_blank" rel="noopener">Azure identity</a>). Feature flags remain the mechanism for releasing functionality to a subset of tenants (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/updates" target="_blank" rel="noopener">Azure updates</a>). For metering, Azure says sampling telemetry tools are unsuitable for billing and that a high-accuracy store is needed. It describes approaches that range from counting key transactions (cheap, one point of instrumentation) to per-request metrics (costly at volume) (<a href="https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/measure-consumption" target="_blank" rel="noopener">Azure measure consumption</a>).</p>
-<p>The table below describes each shared utility, with the roadmap capability that builds it under its name, and gives its usual state in an internal tool, what SaaS with client branding needs, how hard the change is, and when it is needed. The rows follow the order of the roadmap. The difficulty ratings and timings are inference from the design guidance, not measured.</p>
+<p>The table below describes each shared utility: its usual state in an internal tool, what SaaS with client branding needs, how hard the change is, and when it is needed. Tenancy comes first because the other utilities depend on it. The difficulty ratings and timings are inference from the design guidance, not measured.</p>
 <div class="pd-table-wrap"><table class="pd-table">
 <thead>
 <tr>
@@ -270,112 +270,112 @@
 </thead>
 <tbody>
 <tr>
-<td>Tenancy and isolation<br><span class="cell-note">Built in: Tenancy and isolation</span></td>
+<td>Tenancy and isolation</td>
 <td>One organisation, so no tenant boundary</td>
 <td>A tenant key on every record, queue, search index and log, one layer that applies the tenant filter to every request, and divisions inside a tenant</td>
 <td>High</td>
 <td>Before first sale</td>
 </tr>
 <tr>
-<td>Identity and single sign-on (SSO)<br><span class="cell-note">Built in: Identity, permissions, entitlements and audit</span></td>
+<td>Identity and single sign-on (SSO)</td>
 <td>Trusts one corporate identity provider (IdP)</td>
 <td>Per-tenant federation through SAML (Security Assertion Markup Language) or OIDC (OpenID Connect), several IdPs per tenant, tenant claim in tokens</td>
 <td>High</td>
 <td>Before first sale</td>
 </tr>
 <tr>
-<td>Roles and permissions<br><span class="cell-note">Built in: Identity, permissions, entitlements and audit</span></td>
+<td>Roles and permissions</td>
 <td>Roles mirror the owner's structure</td>
 <td>Tenant-scoped configurable roles, separate roles for client staff and customers, and provider support roles with consented, time-bound delegated access</td>
 <td>High</td>
 <td>Before first sale</td>
 </tr>
 <tr>
-<td>Entitlements and plans<br><span class="cell-note">Built in: Identity, permissions, entitlements and audit</span></td>
+<td>Entitlements and plans</td>
 <td>Absent</td>
 <td>Explicit plan and entitlement model, separate from feature flags</td>
 <td>Medium</td>
 <td>Before first sale</td>
 </tr>
 <tr>
-<td>Audit logging<br><span class="cell-note">Built in: Identity, permissions, entitlements and audit</span></td>
+<td>Audit logging</td>
 <td>System logs</td>
 <td>Tenant identifier, actor (including provider staff acting on behalf), immutability, tenant-visible export</td>
 <td>Medium</td>
 <td>Before first sale</td>
 </tr>
 <tr>
-<td>Workflow configuration and personalisation<br><span class="cell-note">Built in: Configuration, APIs and content</span></td>
+<td>Workflow configuration and personalisation</td>
 <td>Processes hard-coded</td>
 <td>Metadata-driven workflow rules and settings inherited from client to division</td>
 <td>High</td>
 <td>Before first sale</td>
 </tr>
 <tr>
-<td>Integration<br><span class="cell-note">Built in: Configuration, APIs and content</span></td>
+<td>Integration</td>
 <td>Point-to-point connections built for the parent's own systems</td>
 <td>Tenant-aware APIs, webhooks and connectors, so each client can link the product to its own systems with its own credentials</td>
 <td>Medium to high</td>
 <td>APIs and webhooks before first sale; connectors with first clients</td>
 </tr>
 <tr>
-<td>Content management<br><span class="cell-note">Built in: Configuration, APIs and content</span></td>
+<td>Content management</td>
 <td>Files and templates stored with no tenant boundary</td>
 <td>Documents, templates and other content stored per tenant, with versions, permissions, retention and supply to the parts of the product that use them</td>
 <td>Medium</td>
 <td>Before first sale</td>
 </tr>
 <tr>
-<td>Notifications<br><span class="cell-note">Built in: Notifications, search, and import and export</span></td>
+<td>Notifications</td>
 <td>Fixed templates and sender</td>
 <td>Per-tenant templates, sender domains, branding and language</td>
 <td>Medium</td>
 <td>With first clients; the provider handles the pilot's by hand</td>
 </tr>
 <tr>
-<td>Search and reporting<br><span class="cell-note">Built in: Notifications, search, and import and export; division roll-ups in provisioning, metering and analytics</span></td>
+<td>Search and reporting</td>
 <td>System-wide indexes and dashboards</td>
 <td>Tenant-partitioned, permission-filtered indexes; roll-ups across a client's divisions</td>
 <td>Medium to high</td>
 <td>Tenant filtering before first sale; division roll-ups with first clients</td>
 </tr>
 <tr>
-<td>Import and export<br><span class="cell-note">Built in: Notifications, search, and import and export</span></td>
+<td>Import and export</td>
 <td>Bulk scripts run by the build team</td>
 <td>Self-service import for onboarding and export for offboarding</td>
 <td>Medium</td>
 <td>With first clients; the provider imports the pilot's data</td>
 </tr>
 <tr>
-<td>Provisioning<br><span class="cell-note">Built in: Provisioning API, usage metering and analytics; the manual console is an administrative utility</span></td>
+<td>Provisioning</td>
 <td>Human resources feed or manual admin</td>
 <td>SCIM endpoints and a provisioning API to create tenants, divisions, users, branding and entitlements</td>
 <td>Medium</td>
 <td>Before first sale (manual admin console); API with first clients</td>
 </tr>
 <tr>
-<td>Usage metering<br><span class="cell-note">Built in: Provisioning API, usage metering and analytics</span></td>
+<td>Usage metering</td>
 <td>Absent</td>
 <td>High-accuracy per-tenant and per-division counts for billing and cost per tenant</td>
 <td>Medium to high</td>
 <td>With first clients, earlier if pricing is usage-based</td>
 </tr>
 <tr>
-<td>Usage analytics<br><span class="cell-note">Built in: Provisioning API, usage metering and analytics</span></td>
+<td>Usage analytics</td>
 <td>Usage logs read by the build team</td>
 <td>Analytics on how each tenant uses the product, shown to client administrators and used by the provider for client success and product decisions</td>
 <td>Medium</td>
 <td>With first clients</td>
 </tr>
 <tr>
-<td>Localisation<br><span class="cell-note">Built in: Extension points and localisation</span></td>
+<td>Localisation</td>
 <td>One language, time zone and currency</td>
 <td>Externalised strings and locale formats</td>
 <td>Medium to high</td>
 <td>When a client operates in a new language or region</td>
 </tr>
 <tr>
-<td>Extension points<br><span class="cell-note">Built in: Extension points and localisation</span></td>
+<td>Extension points</td>
 <td>Changes made directly in the shared code</td>
 <td>Custom fields, hooks and behaviour that a client can add without changing the shared product</td>
 <td>High</td>
@@ -383,7 +383,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Administrative utilities are the tools client administrators use. They are built on the shared utilities and have their own stream on the roadmap. The table below describes them in the same columns.</p>
+<p>Administrative utilities are the tools client administrators use, and they are built on the shared utilities. The table below describes them in the same columns.</p>
 <div class="pd-table-wrap"><table class="pd-table">
 <thead>
 <tr>
