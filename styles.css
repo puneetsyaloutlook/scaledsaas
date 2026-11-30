@@ -202,7 +202,9 @@ button.row:active { background: var(--surface-quiet); box-shadow: none; }
 .report-body ul, .report-body ol { margin: 0 0 var(--space-md); padding-inline-start: var(--space-lg); }
 .report-body li { margin-bottom: var(--space-sm); }
 .report-body .pd-table-wrap { margin: var(--space-md) 0 var(--space-lg); }
-.report-body .pd-table td, .report-body .pd-table th { vertical-align: top; min-width: 140px; }
+.report-body .pd-table td, .report-body .pd-table th { vertical-align: top; min-width: 110px; }
+.report-body .pd-table th { white-space: normal; }
+.report-body .cell-note { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--text-secondary); }
 .report-body a { color: var(--text-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .report-body a:hover { text-decoration-thickness: 2px; }
 .report-body li::marker { color: var(--text-secondary); }
